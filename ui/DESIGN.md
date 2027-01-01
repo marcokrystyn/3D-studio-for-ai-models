@@ -11,5 +11,6 @@ Platí pro landing page (`ui/landing/`) i studio (`ui/index.html`). Společné t
 7. **Mezery a zaoblení:** mřížka 4 px. Zaoblení podle velikosti prvku: 8, 12, 16, 22, 28 px, tlačítka kulatá.
 8. **Sklo:** rozostření 24 px, výplň bílá 2 až 10 %, okraj chytá světlo shora a odlesk sleduje kurzor. Bez podpory `backdrop-filter` se použije plná tmavá plocha.
 9. **Pohyb:** indikátor přepínače doklouže pod vybranou volbu, barva oblečení se přelije, při vykreslování je vidět silueta nastaveného oblečení a okraj hlavního tlačítka se otáčí. Mezi stránkami je plynulý přechod, světla v pozadí pomalu plují. Při `prefers-reduced-motion` se animace vypnou a obsah je hned vidět.
-10. **Rozložení studia:** od 1280 px tři sloupce (nastavení, náhled, souhrn a export), pod tím dva. Do 860 px jeden sloupec: náhled zůstává přichycený nahoře a tlačítko Create mockup dole.
-11. **Přístupnost:** kontrast textu aspoň AA i na skle nad světly v pozadí, viditelný fokus, ovládání klávesnicí včetně záložek šipkami, popisky pro čtečky.
+10. **Ukázka na landing page:** jeden ateliér přes celou plochu (stěna, reflektor, podlaha, stín a odraz), ovládání nad ním plave jako skleněný panel. Světlo za oblečením přebírá odstín jeho barvy. Kóta na potisku ukazuje, co posuvník mění. Oblečení se mezi předkem a zády otočí a lehce sleduje kurzor. Na mobilu zůstává náhled při nastavování nahoře.
+11. **Rozložení studia:** od 1280 px tři sloupce (nastavení, náhled, souhrn a export), pod tím dva. Do 860 px jeden sloupec: náhled zůstává přichycený nahoře a tlačítko Create mockup dole.
+12. **Přístupnost:** kontrast textu aspoň AA i na skle nad světly v pozadí, viditelný fokus, ovládání klávesnicí včetně záložek šipkami, popisky pro čtečky.

@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap">
   <link rel="stylesheet" href="../glass.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="workspace.css">
   <script type="module" src="script.js"></script>
 </head>
 <body>
@@ -56,52 +57,116 @@
 
   <main id="content">
     <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-light" aria-hidden="true"></div>
       <h1 id="hero-title" class="enter" style="--i: 0">See your artwork on the garment before you print it.</h1>
-      <p class="hero-lead enter" style="--i: 1">3D Studio puts an AI model to work as your apparel mockup designer. Upload an image, place it to the centimeter and create the mockup in your browser.</p>
+      <p class="hero-lead enter" style="--i: 1">A mockup studio for T-shirts and hoodies. Upload your artwork, place it to the centimeter and create the mockup in your browser.</p>
       <div class="hero-actions enter" style="--i: 2">
         <a class="btn btn-primary btn-lg" href="../">Open studio</a>
         <a class="btn btn-glass btn-lg" href="#how-it-works">See how it works</a>
       </div>
 
-      <div class="demo glass enter" style="--i: 4">
-        <div class="demo-controls">
-          <div class="demo-field">
-            <span class="demo-label" id="demo-garment">Garment</span>
-            <div class="seg seg-grid" data-seg role="radiogroup" aria-labelledby="demo-garment" style="--cols: 2">
-              <label><input type="radio" name="hero-garment" value="tshirt" checked><span class="seg-option">T-shirt</span></label>
-              <label><input type="radio" name="hero-garment" value="hoodie"><span class="seg-option">Hoodie</span></label>
+      <div class="ws-frame" id="workspace" role="group" aria-label="Interactive mockup preview">
+        <div class="ws">
+          <figure class="ws-stage" id="ws-stage">
+            <div class="ws-env" aria-hidden="true">
+              <span class="env-beam"></span>
+              <span class="env-halo"></span>
+              <span class="env-floor"></span>
+              <span class="env-grain"></span>
+            </div>
+
+            <div class="ws-view">
+              <span class="garment-shadow" aria-hidden="true"></span>
+              <div class="garment-float">
+                <div class="garment-tilt">
+                  <div class="garment-turn" id="garment-turn">
+                    <svg id="hero-garment" class="hero-garment" role="img" aria-labelledby="hero-garment-label"></svg>
+                    <svg id="hero-guides" class="hero-guides" aria-hidden="true"></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ws-top">
+              <p class="ws-status" id="ws-status"><span class="ws-dot" aria-hidden="true"></span>Live preview</p>
+              <p class="ws-side" id="ws-side" aria-hidden="true">Front view</p>
+            </div>
+            <dl class="ws-spec" aria-hidden="true">
+              <div><dt>Garment</dt><dd id="spec-garment">Black T-shirt</dd></div>
+              <div><dt>Print size</dt><dd id="spec-size">26 × 11 cm</dd></div>
+              <div><dt>Artwork</dt><dd>Sample</dd></div>
+            </dl>
+            <figcaption id="hero-garment-label" class="visually-hidden" aria-live="polite"></figcaption>
+          </figure>
+
+          <div class="ws-panel glass">
+            <div class="ws-intro">
+              <h2>Try it here</h2>
+              <p>Change anything. The preview follows.</p>
+            </div>
+
+            <div class="ws-group">
+              <div class="ws-field">
+                <div class="ws-label"><span id="demo-garment">Garment</span></div>
+                <div class="seg seg-grid ws-cards" data-seg role="radiogroup" aria-labelledby="demo-garment" style="--cols: 2">
+                  <label><input type="radio" name="hero-garment" value="tshirt" checked><span class="seg-option ws-card"><svg class="ws-thumb" data-thumb="tshirt" aria-hidden="true"></svg>T-shirt</span></label>
+                  <label><input type="radio" name="hero-garment" value="hoodie"><span class="seg-option ws-card"><svg class="ws-thumb" data-thumb="hoodie" aria-hidden="true"></svg>Hoodie</span></label>
+                </div>
+              </div>
+              <div class="ws-field">
+                <div class="ws-label"><span id="demo-color">Garment color</span><span class="ws-value" id="hero-color-name" aria-hidden="true">Black</span></div>
+                <div class="hero-swatches" id="hero-swatches" role="radiogroup" aria-labelledby="demo-color"></div>
+              </div>
+            </div>
+
+            <div class="ws-group">
+              <div class="ws-field">
+                <div class="ws-label"><span id="demo-area">Print area</span></div>
+                <div class="seg seg-grid" data-seg role="radiogroup" aria-labelledby="demo-area" style="--cols: 2">
+                  <label><input type="radio" name="hero-area" value="front" checked><span class="seg-option">Front</span></label>
+                  <label><input type="radio" name="hero-area" value="back"><span class="seg-option">Back</span></label>
+                </div>
+              </div>
+              <div class="ws-field">
+                <div class="ws-label">
+                  <label for="hero-width">Print width</label>
+                  <output class="ws-value" id="hero-width-value" for="hero-width">26 cm</output>
+                </div>
+                <div class="ws-slider">
+                  <input type="range" id="hero-width" class="range" min="10" max="40" step="1" value="26" aria-describedby="hero-width-hint">
+                  <div class="ws-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+                <p class="ws-hint" id="hero-width-hint">Standard print</p>
+              </div>
+            </div>
+
+            <div class="ws-next">
+              <a class="btn btn-glass" href="../">Use your own artwork</a>
+              <p>Opens the full studio with sleeves, exact position and camera angles.</p>
             </div>
           </div>
-          <div class="demo-field">
-            <span class="demo-label" id="demo-area">Print area</span>
-            <div class="seg seg-grid" data-seg role="radiogroup" aria-labelledby="demo-area" style="--cols: 2">
-              <label><input type="radio" name="hero-area" value="front" checked><span class="seg-option">Front</span></label>
-              <label><input type="radio" name="hero-area" value="back"><span class="seg-option">Back</span></label>
-            </div>
-          </div>
-          <div class="demo-field">
-            <label class="demo-label" for="hero-width">Print width <output id="hero-width-value" for="hero-width">26 cm</output></label>
-            <input type="range" id="hero-width" class="range" min="10" max="40" step="1" value="26">
-          </div>
-          <div class="demo-field">
-            <span class="demo-label" id="demo-color">Color</span>
-            <div class="hero-swatches" id="hero-swatches" role="radiogroup" aria-labelledby="demo-color"></div>
-          </div>
-          <p class="demo-note">This is a live layout preview. Upload your own artwork in the studio.</p>
         </div>
-        <figure class="demo-stage backdrop">
-          <svg id="hero-garment" class="hero-garment" role="img" aria-labelledby="hero-garment-label"></svg>
-          <figcaption id="hero-garment-label" class="visually-hidden" aria-live="polite"></figcaption>
-        </figure>
       </div>
     </section>
 
     <section class="facts" aria-label="At a glance" data-reveal>
       <dl>
-        <div><dt>Garments</dt><dd><strong>2</strong><span>T-shirt and hoodie</span></dd></div>
-        <div><dt>Print areas</dt><dd><strong>4</strong><span>Front, back and both sleeves</span></dd></div>
-        <div><dt>Camera angles</dt><dd><strong>5</strong><span>From straight on to three-quarter</span></dd></div>
-        <div><dt>Precision</dt><dd><strong>0.5 cm</strong><span>Steps for size and position</span></dd></div>
+        <div>
+          <svg class="fact-icon" viewBox="0 0 40 24" aria-hidden="true"><path d="M5 4 1.5 7.5 4 11l2-1.2V20h10V9.8L18 11l2.500-3.500L17 4h-3a3 3 0 0 1-6 0z"/><path d="M26 7.500 23 20h2.200L27 14v6h9v-6l1.800 6H40L37 7.500 34 6a3 3 0 1 0-5 0z"/></svg>
+          <dt>Garments</dt><dd><strong>2</strong><span>T-shirt and hoodie</span></dd>
+        </div>
+        <div>
+          <svg class="fact-icon" viewBox="0 0 40 24" aria-hidden="true"><rect x="9" y="3" width="10" height="18" rx="2"/><rect x="21" y="3" width="10" height="18" rx="2"/><rect x="2" y="7" width="4" height="8" rx="1.500"/><rect x="34" y="7" width="4" height="8" rx="1.500"/></svg>
+          <dt>Print areas</dt><dd><strong>4</strong><span>Front, back and both sleeves</span></dd>
+        </div>
+        <div>
+          <svg class="fact-icon" viewBox="0 0 40 24" aria-hidden="true"><path d="M20 21 4 17M20 21 9 7M20 21V3M20 21 31 7M20 21l16-4"/><circle cx="20" cy="21" r="1.500"/></svg>
+          <dt>Camera angles</dt><dd><strong>5</strong><span>From straight on to three-quarter</span></dd>
+        </div>
+        <div>
+          <svg class="fact-icon" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 19h36M2 19V9M8 19v-5M14 19v-5M20 19V9M26 19v-5M32 19v-5M38 19V9"/></svg>
+          <dt>Precision</dt><dd><strong>0.5<small>cm</small></strong><span>Steps for size and position</span></dd>
+        </div>
       </dl>
     </section>
 

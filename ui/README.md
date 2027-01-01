@@ -18,7 +18,7 @@ Vlastník: pavelkubinec007-cpu
 | `glass.css` | společné tokeny (barvy, mezery, zaoblení, pohyb), sklo, studiové pozadí a tlačítka |
 | `glass.js` | společný pohyb: odlesk za kurzorem, zvlnění po stisku, indikátory přepínačů, odhalení při posunu, paralaxa |
 | `garments.js` | kresba trička a mikiny v cm (střih, švy, žebrování, světlo a záhyby) a umístění potisku, pro studio i landing page |
-| `landing/` | landing page (`index.html`, `style.css`, `script.js`) |
+| `landing/` | landing page (`index.html`, `style.css`, `script.js`) a její živá ukázka (`workspace.css`, `workspace.js`) |
 | `request.js` | sestaví požadavek a zkontroluje ho podle `contract/mockup-request.schema.json` |
 | `engine.js` | **jediné místo, kde UI mluví s enginem** |
 
