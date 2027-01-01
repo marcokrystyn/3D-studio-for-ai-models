@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D studio: mockup oblečení</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Mockup oblečení</h1>
+    <p class="top-note">Nastav oblečení a potisk, zkontroluj rozvržení a vytvoř mockup.</p>
+  </header>
+
+  <main class="studio">
+    <form id="form" class="controls" novalidate>
+      <fieldset class="step">
+        <legend><span class="step-no">1</span>Oblečení</legend>
+        <div class="tiles" role="radiogroup" aria-label="Typ oblečení">
+          <label class="tile">
+            <input type="radio" name="garment" value="tshirt" checked>
+            <span>Tričko</span>
+          </label>
+          <label class="tile">
+            <input type="radio" name="garment" value="hoodie">
+            <span>Mikina</span>
+          </label>
+        </div>
+
+        <p class="field-label" id="color-label">Barva</p>
+        <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="color-label"></div>
+        <label class="custom-color">
+          <input type="color" id="color-custom" value="#1a1a1a">
+          <span>Vlastní barva <output id="color-value">#1a1a1a</output></span>
+        </label>
+      </fieldset>
+
+      <fieldset class="step">
+        <legend><span class="step-no">2</span>Potisk</legend>
+        <div class="drop" id="drop">
+          <input type="file" id="print-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="visually-hidden">
+          <label for="print-file" class="drop-empty" id="drop-empty">
+            <strong>Nahraj obrázek potisku</strong>
+            <span>Přetáhni ho sem, nebo klikni a vyber soubor. PNG, JPG, WebP nebo SVG.</span>
+          </label>
+          <div class="drop-full" id="drop-full" hidden>
+            <img id="print-preview" alt="Náhled potisku">
+            <div class="drop-meta">
+              <span id="print-name"></span>
+              <div class="drop-actions">
+                <label for="print-file" class="link-button">Vyměnit</label>
+                <button type="button" class="link-button" id="print-remove">Odebrat</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="hint" id="print-hint">Bez potisku vznikne mockup čistého oblečení.</p>
+      </fieldset>
+
+      <fieldset class="step" id="placement-step">
+        <legend><span class="step-no">3</span>Umístění potisku</legend>
+        <div class="segmented" role="radiogroup" aria-label="Místo potisku">
+          <label><input type="radio" name="placement" value="front" checked><span>Předek</span></label>
+          <label><input type="radio" name="placement" value="back"><span>Záda</span></label>
+          <label><input type="radio" name="placement" value="left-sleeve"><span>Levý rukáv</span></label>
+          <label><input type="radio" name="placement" value="right-sleeve"><span>Pravý rukáv</span></label>
+        </div>
+
+        <div class="measures">
+          <label class="measure">
+            <span>Šířka</span>
+            <span class="unit-input"><input type="number" id="width" step="0.5" min="1" inputmode="decimal"><span>cm</span></span>
+          </label>
+          <label class="measure">
+            <span>Posun doprava</span>
+            <span class="unit-input"><input type="number" id="offset-x" step="0.5" inputmode="decimal"><span>cm</span></span>
+          </label>
+          <label class="measure">
+            <span>Posun dolů</span>
+            <span class="unit-input"><input type="number" id="offset-y" step="0.5" inputmode="decimal"><span>cm</span></span>
+          </label>
+        </div>
+        <p class="hint" id="measure-hint">Posun se měří od středu zvoleného místa, při pohledu na tu stranu oblečení. Záporné číslo posune potisk doleva nebo nahoru.</p>
+      </fieldset>
+
+      <fieldset class="step">
+        <legend><span class="step-no">4</span>Úhel pohledu</legend>
+        <div class="segmented segmented-wrap" role="radiogroup" aria-label="Úhel pohledu">
+          <label><input type="radio" name="angle" value="front" checked><span>Zepředu</span></label>
+          <label><input type="radio" name="angle" value="back"><span>Zezadu</span></label>
+          <label><input type="radio" name="angle" value="left"><span>Zleva</span></label>
+          <label><input type="radio" name="angle" value="right"><span>Zprava</span></label>
+          <label><input type="radio" name="angle" value="three-quarter"><span>Ze tří čtvrtin</span></label>
+        </div>
+      </fieldset>
+
+      <div class="submit">
+        <ul class="form-errors" id="form-errors" role="alert" hidden></ul>
+        <button type="submit" class="primary" id="create">Vytvořit mockup</button>
+      </div>
+    </form>
+
+    <section class="board" aria-label="Náhled">
+      <div class="board-head">
+        <div class="view-switch" role="tablist" aria-label="Co zobrazit">
+          <button type="button" role="tab" id="tab-layout" aria-selected="true" aria-controls="layout-view">Rozvržení</button>
+          <button type="button" role="tab" id="tab-result" aria-selected="false" aria-controls="result-view">Mockup</button>
+        </div>
+        <p class="board-caption" id="board-caption"></p>
+      </div>
+
+      <div class="stage" id="stage" data-state="idle">
+        <div class="stage-view" id="layout-view" role="tabpanel" aria-labelledby="tab-layout">
+          <svg id="layout" class="layout" role="img" aria-label="Schéma rozvržení potisku"></svg>
+        </div>
+        <div class="stage-view" id="result-view" role="tabpanel" aria-labelledby="tab-result" hidden>
+          <div class="result-empty" id="result-empty">
+            <p>Zatím tu není žádný mockup.</p>
+            <p>Nastav oblečení a potisk a klikni na Vytvořit mockup.</p>
+          </div>
+          <img id="result-image" class="result-image" alt="Vytvořený mockup" hidden>
+          <div class="scan" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="status" id="status" data-state="idle" aria-live="polite">
+        <div class="status-text">
+          <strong id="status-title">Čeká na zadání</strong>
+          <span id="status-detail">Mockup vznikne po kliknutí na Vytvořit mockup.</span>
+        </div>
+        <div class="status-actions">
+          <a class="primary" id="download" download hidden>Stáhnout mockup</a>
+          <button type="button" class="secondary" id="retry" hidden>Zkusit znovu</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
