@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D studio: mockupy oblečení s&nbsp;tvým potiskem</title>
+  <meta name="description" content="Studio, ve kterém AI model pracuje jako designér mockupů. Nahraj potisk, vyber tričko nebo mikinu, umísti potisk na centimetry a stáhni mockup.">
+  <meta name="theme-color" content="#07080b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+  <link rel="stylesheet" href="../glass.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+
+  <div class="ambient" aria-hidden="true">
+    <span class="blob blob-steel"></span>
+    <span class="blob blob-plum"></span>
+    <span class="blob blob-deep"></span>
+    <span class="blob blob-soft"></span>
+  </div>
+
+  <header class="nav-wrap">
+    <nav class="nav glass" aria-label="Hlavní">
+      <a class="wordmark" href="#obsah" aria-label="3D studio, na začátek stránky">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+        <span>3D studio</span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Otevřít menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#co-umi">Co umí</a></li>
+        <li><a href="#jak">Jak to funguje</a></li>
+        <li><a href="#ukazky">Ukázky</a></li>
+        <li><a href="#otazky">Otázky</a></li>
+        <li class="nav-links-cta"><a class="btn btn-primary" href="../">Otevřít studio</a></li>
+      </ul>
+      <a class="btn btn-primary nav-cta" href="../">Otevřít studio</a>
+    </nav>
+  </header>
+
+  <main id="obsah">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 id="hero-title" class="enter" style="--i: 0">Potisk uvidíš dřív, než&nbsp;ho vytiskneš.</h1>
+        <p class="hero-lead enter" style="--i: 1">3D studio, ve kterém AI model pracuje jako designér mockupů. Nahraješ obrázek, vybereš tričko nebo mikinu, umístíš potisk na centimetry a&nbsp;mockup si stáhneš.</p>
+        <div class="hero-actions enter" style="--i: 2">
+          <a class="btn btn-primary btn-large" href="../">Otevřít studio</a>
+          <a class="btn btn-glass btn-large" href="#jak">Jak to funguje</a>
+        </div>
+      </div>
+
+      <figure class="hero-visual enter" style="--i: 3">
+        <div class="backdrop hero-table">
+          <svg id="hero-garment" class="hero-garment" role="img" aria-labelledby="hero-garment-label"></svg>
+          <p id="hero-garment-label" class="visually-hidden" aria-live="polite">Tričko, černá, potisk na předku</p>
+        </div>
+        <div class="hero-controls glass">
+          <div class="pill-switch" role="radiogroup" aria-label="Oblečení v ukázce">
+            <label><input type="radio" name="hero-garment" value="tshirt" checked><span>Tričko</span></label>
+            <label><input type="radio" name="hero-garment" value="hoodie"><span>Mikina</span></label>
+          </div>
+          <div class="hero-swatches" id="hero-swatches" role="radiogroup" aria-label="Barva v ukázce"></div>
+        </div>
+        <figcaption class="hero-caption">Ilustrace rozvržení ze studia. Vyzkoušej barvy a&nbsp;střih.</figcaption>
+      </figure>
+    </section>
+
+    <section class="facts glass" aria-label="Co studio nabízí">
+      <dl>
+        <div><dt>Střihy</dt><dd><strong>2</strong> tričko a&nbsp;mikina</dd></div>
+        <div><dt>Místa pro potisk</dt><dd><strong>4</strong> předek, záda, oba rukávy</dd></div>
+        <div><dt>Úhly pohledu</dt><dd><strong>5</strong> od předu po tři čtvrtiny</dd></div>
+        <div><dt>Přesnost</dt><dd><strong>cm</strong> šířka i&nbsp;posun potisku</dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="co-umi" aria-labelledby="co-umi-title">
+      <div class="section-head" data-reveal>
+        <h2 id="co-umi-title">Co studio umí</h2>
+        <p>Všechno, co potřebuješ k&nbsp;rozhodnutí, jak má potisk vypadat a&nbsp;kde má být.</p>
+      </div>
+
+      <div class="bento">
+        <article class="card glass card-hero" data-reveal style="--i: 0">
+          <div class="card-text">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/></svg>
+            <h3>Přesně v&nbsp;centimetrech</h3>
+            <p>Šířku potisku i&nbsp;jeho posun od středu zadáš v&nbsp;centimetrech. Schéma na mřížce po 5 cm hned ukáže, kde potisk skončí.</p>
+          </div>
+          <div class="backdrop measure-table" aria-hidden="true">
+            <svg viewBox="0 0 120 80" class="measure">
+              <path class="measure-grid" d="M0 20H120M0 40H120M0 60H120M20 0V80M40 0V80M60 0V80M80 0V80M100 0V80"/>
+              <rect x="33" y="24" width="54" height="23" rx="3" class="measure-print"/>
+              <text x="60" y="38.5" text-anchor="middle" class="measure-print-text">DEMO</text>
+              <path class="measure-dim" d="M33 60H87M33 57V63M87 57V63"/>
+              <text x="60" y="71" text-anchor="middle" class="measure-label">28 cm</text>
+            </svg>
+          </div>
+        </article>
+
+        <article class="card glass" data-reveal style="--i: 1">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+          <h3>Tričko i&nbsp;mikina</h3>
+          <p>Šest připravených barev, nebo jakýkoli vlastní odstín.</p>
+        </article>
+
+        <article class="card glass" data-reveal style="--i: 2">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+          <h3>Vlastní potisk</h3>
+          <p>Nahraj PNG, JPG, WebP nebo SVG a&nbsp;hned uvidíš náhled.</p>
+        </article>
+
+        <article class="card glass" data-reveal style="--i: 3">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg>
+          <h3>Čtyři místa</h3>
+          <p>Předek, záda a&nbsp;oba rukávy. Každé místo si pamatuje vlastní rozměry.</p>
+        </article>
+
+        <article class="card glass" data-reveal style="--i: 4">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <h3>Pět úhlů pohledu</h3>
+          <p>Zepředu, zezadu, z&nbsp;obou boků i&nbsp;ze tří čtvrtin.</p>
+        </article>
+
+        <article class="card glass" data-reveal style="--i: 5">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg>
+          <h3>AI v&nbsp;roli designéra</h3>
+          <p>Mockup skládá AI model, kterého vedou Claude skills.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="jak" aria-labelledby="jak-title">
+      <div class="section-head" data-reveal>
+        <h2 id="jak-title">Jak to funguje</h2>
+        <p>Čtyři kroky, všechny na jedné obrazovce.</p>
+      </div>
+      <ol class="steps">
+        <li class="step glass" data-reveal style="--i: 0">
+          <span class="step-no" aria-hidden="true">1</span>
+          <h3>Vyber oblečení a&nbsp;barvu</h3>
+          <p>Tričko nebo mikina, předvolená nebo vlastní barva.</p>
+        </li>
+        <li class="step glass" data-reveal style="--i: 1">
+          <span class="step-no" aria-hidden="true">2</span>
+          <h3>Nahraj potisk</h3>
+          <p>Přetáhni obrázek do studia nebo ho vyber ze souborů.</p>
+        </li>
+        <li class="step glass" data-reveal style="--i: 2">
+          <span class="step-no" aria-hidden="true">3</span>
+          <h3>Umísti ho na centimetry</h3>
+          <p>Zvol místo, šířku a&nbsp;posun. Schéma ukáže výsledek hned.</p>
+        </li>
+        <li class="step glass" data-reveal style="--i: 3">
+          <span class="step-no" aria-hidden="true">4</span>
+          <h3>Vytvoř a&nbsp;stáhni mockup</h3>
+          <p>Vyber úhel pohledu, nech mockup vytvořit a&nbsp;stáhni ho.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="ukazky" aria-labelledby="ukazky-title">
+      <div class="section-head" data-reveal>
+        <h2 id="ukazky-title">Ukázky rozvržení</h2>
+        <p>Takhle studio ukazuje rozvržení potisku. Fotorealistické mockupy přibudou, až bude hotový engine.</p>
+      </div>
+      <ul class="gallery" id="gallery"></ul>
+    </section>
+
+    <section class="section section-narrow" id="otazky" aria-labelledby="otazky-title">
+      <div class="section-head" data-reveal>
+        <h2 id="otazky-title">Časté otázky</h2>
+      </div>
+      <div class="faq" data-reveal>
+        <details class="glass">
+          <summary>Co přesně dostanu?</summary>
+          <p>Obrázek mockupu, který si stáhneš. Rozhraní mezi studiem a&nbsp;enginem počítá i&nbsp;s&nbsp;3D modelem ve formátu GLB, studio ho ale zatím nenabízí.</p>
+        </details>
+        <details class="glass">
+          <summary>Jaké soubory potisku můžu nahrát?</summary>
+          <p>PNG, JPG, WebP a&nbsp;SVG. Náhled uvidíš hned po nahrání.</p>
+        </details>
+        <details class="glass">
+          <summary>Jak se měří umístění potisku?</summary>
+          <p>Šířka je v&nbsp;centimetrech. Posun se měří od středu zvoleného místa, při pohledu na tu stranu oblečení: kladné číslo posune potisk doprava nebo dolů, záporné doleva nebo nahoru.</p>
+        </details>
+        <details class="glass">
+          <summary>Na jakém oblečení to funguje?</summary>
+          <p>Zatím na tričku a&nbsp;mikině. Které další typy přibudou, se teprve rozhoduje.</p>
+        </details>
+        <details class="glass">
+          <summary>Je studio hotové?</summary>
+          <p>Je v&nbsp;první verzi. Rozhraní funguje nad ukázkovými daty a&nbsp;engine, který vytváří skutečné mockupy, právě vzniká.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="final glass glass-panel" aria-labelledby="final-title" data-reveal>
+      <h2 id="final-title">Zkus si rozvržení s&nbsp;vlastním potiskem.</h2>
+      <p>Stačí obrázek potisku. Studio běží v&nbsp;prohlížeči.</p>
+      <a class="btn btn-primary btn-large" href="../">Otevřít studio</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="wordmark" href="#obsah">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+      <span>3D studio</span>
+    </a>
+    <p>Studio pro mockupy oblečení. Zdrojový kód je otevřený na <a href="https://github.com/marcokrystyn/3D-studio-for-ai-models">GitHubu</a>.</p>
+    <ul class="footer-links">
+      <li><a href="../">Studio</a></li>
+      <li><a href="#co-umi">Co umí</a></li>
+      <li><a href="#otazky">Otázky</a></li>
+    </ul>
+  </footer>
+</body>
+</html>
