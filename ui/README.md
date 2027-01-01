@@ -1,6 +1,8 @@
 # UI
 
-Uživatelské rozhraní studia: výběr oblečení a barvy, nahrání potisku, jeho umístění v centimetrech, úhel pohledu a vytvoření mockupu.
+Uživatelské rozhraní studia: výběr oblečení a barvy, nahrání potisku, jeho umístění v centimetrech, úhel pohledu a vytvoření mockupu. K tomu landing page, která studio představuje.
+
+Vzhled je Liquid Glass (tmavé sklo a jeden světelný stůl). Design brief, paleta, písmo a pravidla pohybu jsou v [DESIGN.md](DESIGN.md).
 
 Vlastník: pavelkubinec007-cpu
 
@@ -10,9 +12,13 @@ Vlastník: pavelkubinec007-cpu
 
 | Soubor | Co dělá |
 |---|---|
-| `index.html` | obrazovka |
-| `styles.css` | vzhled |
+| `index.html` | obrazovka studia |
+| `styles.css` | vzhled studia |
 | `app.js` | formulář, schéma rozvržení a stavy |
+| `glass.css` | společné tokeny (barvy, mezery, zaoblení, pohyb), sklo, světelný stůl a tlačítka |
+| `glass.js` | společný pohyb: odlesk za kurzorem, zvlnění po stisku, odhalení při posunu, paralaxa |
+| `garments.js` | obrysy trička a mikiny v cm a kreslení potisku, pro studio i landing page |
+| `landing/` | landing page (`index.html`, `style.css`, `script.js`) |
 | `request.js` | sestaví požadavek a zkontroluje ho podle `contract/mockup-request.schema.json` |
 | `engine.js` | **jediné místo, kde UI mluví s enginem** |
 
@@ -24,7 +30,9 @@ UI čte ukázky z `contract/examples/`, proto se spouští přes lokální serve
 py -m http.server 8790 --bind 127.0.0.1
 ```
 
-Pak otevři <http://127.0.0.1:8790/ui/>.
+Pak otevři studio na <http://127.0.0.1:8790/ui/> a landing page na <http://127.0.0.1:8790/ui/landing/>.
+
+Písmo Archivo se načítá z Google Fonts. Bez internetu se použije Bahnschrift nebo systémové písmo.
 
 ## Engine
 
