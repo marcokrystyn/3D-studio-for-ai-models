@@ -1,14 +1,15 @@
 //! Sledovani paprsku ve fotostudiu: tri softboxy, zed a latka s jemnym vlasem.
 
 use crate::bvh::Bvh;
-use crate::fabric::{height, look, Print};
+use crate::cloth::Pose;
+use crate::fabric::{ground, height, look, Ground, Paint};
 use crate::garment::Garment;
 use crate::math::*;
-use crate::pattern::zone;
+use crate::pattern::{zone, Side};
 use std::f32::consts::PI;
 
-/// Hodnoty na pixel: svetlo (3), barva povrchu (3), normala (3), vzdalenost.
-pub const CHANNELS: usize = 10;
+/// Hodnoty na pixel: svetlo (3), barva povrchu (3), normala (3), vzdalenost, podil latky.
+pub const CHANNELS: usize = 11;
 
 struct Light {
     c: V3,
@@ -48,12 +49,19 @@ pub struct Rig {
     pub fill: f32,
     pub top: f32,
     pub sky: f32,
+    /// Svetlo zezadu zprava, oddeli tricko od pozadi.
+    pub rim: f32,
+    /// Smer hlavniho svetla ve stupnich: od kamery doleva a nad vodorovnou rovinu.
+    pub left: f32,
+    pub up: f32,
+    /// Velikost hlavniho svetla; male dela ostre stiny.
+    pub size: f32,
 }
 
-pub struct Paint<'a> {
-    pub base: V3,
-    pub wall: V3,
-    pub prints: &'a [Print],
+impl Default for Rig {
+    fn default() -> Rig {
+        Rig { key: 1.0, fill: 1.0, top: 1.0, sky: 1.0, rim: 0.0, left: 75.0, up: 26.0, size: 1.0 }
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -84,6 +92,8 @@ struct Surface {
     albedo: V3,
     sheen: f32,
     thin: f32,
+    gloss: f32,
+    cloth: bool,
 }
 
 impl Scene {
@@ -101,36 +111,60 @@ impl Scene {
         let half = (hi - lo) * 0.5;
         Scene {
             bvh: Bvh::new(&g.p, &g.tris),
-            g,
             half,
             lights: vec![],
             sky: 1.0,
-            wall: -half.z - 9.0,
+            // Lezici tricko je primo na podkladu, figurina kus pred zdi.
+            wall: -half.z - if g.pose == Pose::Ghost { 9.0 } else { 0.02 },
             look: V3::ZERO,
             eye: V3::ZERO,
             w: 0,
             h: 0,
             scale: 0.0,
             fp: 0.0,
+            g,
         }
     }
 
+    /// Misto na tricku podle souradnic strihu.
+    pub fn find(&self, side: Side, x: f32, y: f32) -> V3 {
+        let mut best = (f32::MAX, V3::ZERO);
+        for (t, s) in self.g.tris.iter().zip(&self.g.side) {
+            let i = t[0] as usize;
+            let d = (self.g.uv[i][0] - x).powi(2) + (self.g.uv[i][1] - y).powi(2);
+            if *s == side && d < best.0 {
+                best = (d, self.g.p[i]);
+            }
+        }
+        best.1
+    }
+
+    pub fn cut(&self) -> crate::pattern::Cut {
+        self.g.cut
+    }
+
     /// Kamera a svetla. Da se menit bez nove pripravy trika.
-    pub fn shoot(&mut self, w: usize, h: usize, zoom: f32, rig: Rig) {
+    pub fn shoot(&mut self, w: usize, h: usize, zoom: f32, focus: Option<V3>, rig: Rig) {
         let half = self.half;
         let (fw, fh) = (w as f32, h as f32);
         let want = (half.y * 1.13).max(half.x * 1.13 * fh / fw) / zoom;
         let tan = 0.19;
         let dist = want / tan + half.z * 0.5;
-        let target = if zoom > 1.0 { v3(0.0, half.y * 0.45, 0.0) } else { V3::ZERO };
+        let target = focus.unwrap_or(if zoom > 1.0 { v3(0.0, half.y * 0.45, 0.0) } else { V3::ZERO });
         self.eye = target + v3(0.0, 2.0, dist);
         self.look = (target - self.eye).norm();
         let o = V3::ZERO;
+        let (sl, cl) = rig.left.to_radians().sin_cos();
+        let (su, cu) = rig.up.to_radians().sin_cos();
+        let key = v3(-sl * cu, su, cl * cu) * 237.0;
         self.lights = vec![
-            softbox(v3(-205.0, 105.0, 55.0), o, 70.0, 130.0, v3(1.0, 0.985, 0.965) * (19.0 * rig.key)),
+            softbox(key, o, 70.0 * rig.size, 130.0 * rig.size, v3(1.0, 0.985, 0.965) * (19.0 * rig.key / (rig.size * rig.size))),
             softbox(v3(190.0, 20.0, 130.0), o, 140.0, 170.0, v3(0.94, 0.97, 1.0) * (1.7 * rig.fill)),
             softbox(v3(60.0, 190.0, 30.0), o, 130.0, 70.0, V3::ONE * (4.0 * rig.top)),
         ];
+        if rig.rim > 0.0 {
+            self.lights.push(softbox(v3(190.0, 80.0, -4.0), o, 60.0, 150.0, V3::ONE * (14.0 * rig.rim)));
+        }
         self.sky = rig.sky;
         (self.w, self.h) = (w, h);
         self.scale = tan / (fh * 0.5);
@@ -140,13 +174,18 @@ impl Scene {
     fn surface(&self, o: V3, d: V3, paint: &Paint, primary: bool) -> Option<Surface> {
         let tw = if d.z < -1e-5 { (self.wall - o.z) / d.z } else { 1e9 };
         let Some(hit) = self.bvh.hit(o, d, tw) else {
-            return (tw < 900.0).then(|| Surface {
-                p: o + d * tw,
-                ng: v3(0.0, 0.0, 1.0),
-                ns: v3(0.0, 0.0, 1.0),
-                albedo: paint.wall,
-                sheen: 0.0,
-                thin: 0.0,
+            return (tw < 900.0).then(|| {
+                let p = o + d * tw;
+                let mut ns = v3(0.0, 0.0, 1.0);
+                let mut albedo = paint.wall;
+                if primary && paint.ground != Ground::Smooth {
+                    let e = self.fp.max(0.02);
+                    let at = |x: f32, y: f32| ground(paint.ground, x, y, self.fp);
+                    let (tone, h) = at(p.x, p.y);
+                    albedo = albedo.mul(tone).max(V3::ONE * 0.01).min(V3::ONE * 0.86);
+                    ns = v3((h - at(p.x + e, p.y).1) / e, (h - at(p.x, p.y + e).1) / e, 1.0).norm();
+                }
+                Surface { p, ng: v3(0.0, 0.0, 1.0), ns, albedo, sheen: 0.0, thin: 0.0, gloss: 0.0, cloth: false }
             });
         };
         let t = self.g.tris[hit.id as usize];
@@ -159,7 +198,15 @@ impl Scene {
         let mut ng = (pb - pa).cross(pc - pa).norm();
         let mut ns = (na * a + nb * b + nc * c).norm();
         let outside = ng.dot(d) < 0.0;
+        let mut p = o + d * hit.t;
         if primary {
+            // Hranice stinu podle hladkeho tvaru, ne podle trojuhelniku: bod se
+            // posune na zaoblenou plochu a misto normaly trojuhelniku plati hladka.
+            let flip = if outside { 1.0 } else { -1.0 };
+            let lift = |v: V3, n: V3, k: f32| n * (flip * k * -((p - v).dot(n) * flip).min(0.0));
+            let up = lift(pa, na, a) + lift(pb, nb, b) + lift(pc, nc, c);
+            p += up;
+            ng = ns;
             // Smery rustu x a y strihu na povrchu, podle nich se nakloni normala.
             let (e1, e2) = (pb - pa, pc - pa);
             let (u1, v1, u2, v2) = (tb[0] - ta[0], tb[1] - ta[1], tc[0] - ta[0], tc[1] - ta[1]);
@@ -168,9 +215,10 @@ impl Scene {
                 let tu = ((e1 * v2 - e2 * v1) * (1.0 / det)).norm();
                 let tv = ((e2 * u1 - e1 * u2) * (1.0 / det)).norm();
                 let e = (self.fp * 0.5).max(0.015);
-                let h0 = height(side, x, y, self.fp);
-                let hu = (height(side, x + e, y, self.fp) - h0) / e;
-                let hv = (height(side, x, y + e, self.fp) - h0) / e;
+                let up = |x: f32, y: f32| height(paint, self.g.cut, side, x, y, self.fp);
+                let h0 = up(x, y);
+                let hu = (up(x + e, y) - h0) / e;
+                let hv = (up(x, y + e) - h0) / e;
                 ns = (ns - tu * hu - tv * hv).norm();
             }
         }
@@ -183,11 +231,11 @@ impl Scene {
         }
         if !primary {
             // V odrazech detail neni videt, staci barva latky.
-            return Some(Surface { p: o + d * hit.t, ng, ns, albedo: paint.base, sheen: 0.0, thin: 0.1 });
+            return Some(Surface { p, ng, ns, albedo: paint.base, sheen: 0.0, thin: 0.1, gloss: 0.0, cloth: true });
         }
-        let z = zone(side, x, y);
-        let m = look(paint.base, paint.prints, side, x, y, &z, outside);
-        Some(Surface { p: o + d * hit.t, ng, ns, albedo: m.albedo, sheen: m.sheen, thin: m.thin })
+        let z = zone(self.g.cut, side, x, y);
+        let m = look(paint, self.g.cut, side, x, y, &z, outside);
+        Some(Surface { p, ng, ns, albedo: m.albedo, sheen: m.sheen, thin: m.thin, gloss: m.gloss, cloth: true })
     }
 
     /// Odraz latky krat pi: rozptyl, pruchod skrz a jemny vlas na hrane.
@@ -208,6 +256,15 @@ impl Scene {
             let v = 0.25 / (nl + nv - nl * nv);
             let tint = V3::ONE * 0.05 + s.albedo * 0.35;
             f += tint * (s.sheen * d * v);
+        }
+        if s.gloss > 0.0 {
+            // Leskly povrch folie a niti (GGX, drsnost 0.38).
+            let half = (wo + wi).norm();
+            let nh = s.ns.dot(half).clamp(0.0, 1.0);
+            let a2 = 0.145f32 * 0.145;
+            let q = nh * nh * (a2 - 1.0) + 1.0;
+            let fresnel = 0.05 + 0.95 * (1.0 - wo.dot(half).clamp(0.0, 1.0)).powi(5);
+            f += V3::ONE * (s.gloss * 3.0 * fresnel * a2 / (q * q) * 0.25 / (nl * nv).max(0.05));
         }
         f
     }
@@ -248,8 +305,8 @@ impl Scene {
                 break;
             };
             if bounce == 0 {
-                cap = (s.albedo + V3::ONE * 0.02) * 7.0;
-                let put = [s.albedo.x, s.albedo.y, s.albedo.z, s.ns.x, s.ns.y, s.ns.z, (s.p - o).len()];
+                cap = (s.albedo + V3::ONE * (0.02 + s.gloss * 0.2)) * 7.0;
+                let put = [s.albedo.x, s.albedo.y, s.albedo.z, s.ns.x, s.ns.y, s.ns.z, (s.p - o).len(), s.cloth as u32 as f32];
                 for (a, b) in aov.iter_mut().zip(put) {
                     *a += b;
                 }
@@ -258,8 +315,9 @@ impl Scene {
             if bounce == 0 {
                 // Hlavni svetlo vzdy, z doplnkovych jedno nahodne.
                 sum += self.direct(&s, wo, &self.lights[0], rng);
-                let i = 1 + (rng.f() < 0.5) as usize;
-                sum += self.direct(&s, wo, &self.lights[i], rng) * 2.0;
+                let rest = self.lights.len() - 1;
+                let i = 1 + (rng.f() * rest as f32) as usize;
+                sum += self.direct(&s, wo, &self.lights[i], rng) * rest as f32;
             } else {
                 let i = (rng.f() * self.lights.len() as f32) as usize;
                 sum += k.mul(self.direct(&s, wo, &self.lights[i], rng)) * self.lights.len() as f32;
@@ -297,8 +355,8 @@ impl Scene {
         sum.min(cap)
     }
 
-    pub fn size(&self) -> (usize, usize) {
-        (self.w, self.h)
+    pub fn pixel_size(&self) -> f32 {
+        self.fp
     }
 
     /// Vykresli radky `y0..y1`, `spp` vzorku na pixel.
@@ -316,7 +374,7 @@ impl Scene {
                 let shift = (rng.f(), rng.f());
                 for i in 0..spp {
                     // Ciste zdi staci par vzorku, zbytek vyhladi vyvolani.
-                    if i == 4 && aov[2 + 3] >= 3.999 {
+                    if i == 4 && aov[7] == 0.0 && paint.ground == Ground::Smooth {
                         break;
                     }
                     done += 1;
@@ -336,6 +394,21 @@ impl Scene {
         }
         out
     }
+}
+
+/// Expozice, pri ktere ma osvetlena cast latky presne zadanou barvu.
+pub fn expose(px: &[f32]) -> f32 {
+    let mut light: Vec<f32> = px
+        .chunks_exact(CHANNELS)
+        .filter(|c| c[10] > 0.99)
+        .map(|c| (c[0] + c[1] + c[2]) / (c[3] + c[4] + c[5]).max(0.01))
+        .collect();
+    if light.is_empty() {
+        return 1.2;
+    }
+    light.sort_unstable_by(f32::total_cmp);
+    let lit = &light[light.len() * 45 / 100..light.len() * 85 / 100 + 1];
+    (lit.len() as f32 / lit.iter().sum::<f32>()).clamp(0.3, 6.0)
 }
 
 /// Odstrani zrno podle hran v barve, normale a hloubce a prevede na sRGB.
@@ -378,7 +451,7 @@ pub fn develop(px: &[f32], w: usize, h: usize, spp: u32, exposure: f32) -> Vec<u
             for x in 0..w as i32 {
                 let i = y as usize * w + x as usize;
                 let (nn, z, mine) = (normal[i], depth[i], guide[i]);
-                let lum = mine.max(0.06);
+                let lum = mine.max(0.2);
                 let (mut sum, mut weight) = (V3::ZERO, 0.0);
                 for dy in -2i32..=2 {
                     let yy = y + dy * step;

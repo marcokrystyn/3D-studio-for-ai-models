@@ -6,17 +6,66 @@ use crate::math::{smoothstep, Rng};
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-pub const NECK_HALF: f32 = 9.4;
-pub const NECK_FRONT: f32 = 10.2;
-pub const NECK_BACK: f32 = 2.2;
-pub const RIB: f32 = 2.1;
-pub const HEM_Y: f32 = -71.0;
-pub const SHOULDER: (f32, f32) = (24.0, -5.0);
-pub const UNDERARM: (f32, f32) = (26.5, -28.5);
-pub const SLEEVE_DIR: (f32, f32) = (0.866, -0.5);
-pub const SLEEVE_LEN: f32 = 22.0;
-const CUFF_TOP: (f32, f32) = (43.05, -16.0);
-const CUFF_LOW: (f32, f32) = (33.8, -32.0);
+/// Rozmery jednoho strihu ve velikosti L.
+pub struct Spec {
+    pub neck_half: f32,
+    pub neck_front: f32,
+    pub neck_back: f32,
+    pub vee: bool,
+    pub rib: f32,
+    pub hem_y: f32,
+    pub shoulder: (f32, f32),
+    pub underarm: (f32, f32),
+    pub sleeve_dir: (f32, f32),
+    pub sleeve_len: f32,
+    pub cuff: f32,
+    /// Stredy potisku v cm pod nejvyssim bodem ramene.
+    pub front_center: f32,
+    pub back_center: f32,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Cut {
+    Regular,
+    Oversized,
+    Slim,
+    Cropped,
+    Vneck,
+}
+
+pub const CUTS: [Cut; 5] = [Cut::Regular, Cut::Oversized, Cut::Slim, Cut::Cropped, Cut::Vneck];
+
+const REGULAR: Spec = Spec {
+    neck_half: 9.4, neck_front: 10.2, neck_back: 2.2, vee: false, rib: 2.1, hem_y: -71.0,
+    shoulder: (24.0, -5.0), underarm: (26.5, -28.5), sleeve_dir: (0.866, -0.5), sleeve_len: 22.0, cuff: 18.5,
+    front_center: 37.0, back_center: 35.0,
+};
+static SPECS: [Spec; 5] = [
+    REGULAR,
+    // Siroky, spadle rameno, delsi a sirsi rukav, silnejsi limec.
+    Spec {
+        neck_half: 9.6, neck_front: 9.4, rib: 2.6, hem_y: -74.0,
+        shoulder: (28.0, -5.6), underarm: (30.5, -32.0), sleeve_dir: (0.82, -0.572), sleeve_len: 24.0, cuff: 21.0,
+        front_center: 38.0, back_center: 37.0, ..REGULAR
+    },
+    Spec {
+        neck_half: 9.0, neck_front: 10.4, rib: 1.8, hem_y: -70.0,
+        shoulder: (22.0, -4.8), underarm: (24.5, -27.0), sleeve_len: 19.0, cuff: 16.0,
+        front_center: 36.0, back_center: 34.0, ..REGULAR
+    },
+    Spec {
+        neck_front: 9.6, hem_y: -56.0,
+        shoulder: (26.0, -5.2), underarm: (28.3, -29.5), sleeve_len: 20.5, cuff: 19.5,
+        front_center: 30.0, back_center: 28.0, ..REGULAR
+    },
+    Spec { neck_front: 16.0, vee: true, rib: 1.7, front_center: 40.0, ..REGULAR },
+];
+
+impl Cut {
+    pub fn spec(self) -> &'static Spec {
+        &SPECS[self as usize]
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Side {
@@ -25,9 +74,13 @@ pub enum Side {
 }
 
 /// Vyska okraje krku v dane vzdalenosti od osy.
-pub fn neck_y(side: Side, x: f32) -> f32 {
-    let depth = if side == Side::Front { NECK_FRONT } else { NECK_BACK };
-    let t = (x.abs() / NECK_HALF).min(1.0);
+pub fn neck_y(cut: Cut, side: Side, x: f32) -> f32 {
+    let c = cut.spec();
+    let t = (x.abs() / c.neck_half).min(1.0);
+    if side == Side::Front && c.vee {
+        return -c.neck_front * (1.0 - t.powf(1.2));
+    }
+    let depth = if side == Side::Front { c.neck_front } else { c.neck_back };
     -depth * (1.0 - t.powf(2.2)).max(0.0).powf(0.5)
 }
 
@@ -49,13 +102,13 @@ pub struct Zone {
 
 type Piece = ((f32, f32), (f32, f32), f32, f32, f32);
 
-fn neck_curve(side: Side) -> &'static [Piece; 30] {
-    static CURVES: OnceLock<[[Piece; 30]; 2]> = OnceLock::new();
+fn neck_curve(cut: Cut, side: Side) -> &'static [Piece; 30] {
+    static CURVES: OnceLock<[[[Piece; 30]; 2]; 5]> = OnceLock::new();
     &CURVES.get_or_init(|| {
-        [Side::Front, Side::Back].map(|side| {
+        CUTS.map(|cut| [Side::Front, Side::Back].map(|side| {
             let at = |i: usize| {
-                let x = NECK_HALF * (i as f32 / 30.0 * std::f32::consts::FRAC_PI_2).sin();
-                (x, neck_y(side, x))
+                let x = cut.spec().neck_half * (i as f32 / 30.0 * std::f32::consts::FRAC_PI_2).sin();
+                (x, neck_y(cut, side, x))
             };
             let mut run = 0.0;
             std::array::from_fn(|i| {
@@ -65,24 +118,25 @@ fn neck_curve(side: Side) -> &'static [Piece; 30] {
                 run += l2.sqrt();
                 (p, e, l2, run - l2.sqrt(), l2.sqrt())
             })
-        })
-    })[side as usize]
+        }))
+    })[cut as usize][side as usize]
 }
 
-pub fn zone(side: Side, x: f32, y: f32) -> Zone {
+pub fn zone(cut: Cut, side: Side, x: f32, y: f32) -> Zone {
+    let c = cut.spec();
     let ax = x.abs();
-    let (dx, dy) = SLEEVE_DIR;
-    let (rx, ry) = (ax - SHOULDER.0, y - SHOULDER.1);
+    let (dx, dy) = c.sleeve_dir;
+    let (rx, ry) = (ax - c.shoulder.0, y - c.shoulder.1);
     let s = rx * dx + ry * dy;
     let t = -(rx * -dy + ry * dx);
     // Pruramenik se mirne prohyba k telu.
-    let k = ((SHOULDER.1 - y) / (SHOULDER.1 - UNDERARM.1)).clamp(0.0, 1.0);
-    let line = SHOULDER.0 + (UNDERARM.0 - SHOULDER.0) * k - 2.6 * (k * std::f32::consts::PI).sin();
+    let k = ((c.shoulder.1 - y) / (c.shoulder.1 - c.underarm.1)).clamp(0.0, 1.0);
+    let line = c.shoulder.0 + (c.underarm.0 - c.shoulder.0) * k - 2.6 * (k * std::f32::consts::PI).sin();
     let mut neck = 9801.0f32;
     let mut along = 0.0;
-    if ax < NECK_HALF + 5.0 && y > -NECK_FRONT - 5.0 {
+    if ax < c.neck_half + 5.0 && y > -c.neck_front - 5.0 {
         // (zacatek, smer, delka na druhou, ubehnuta vzdalenost, delka)
-        for &(p, e, l2, run, l) in neck_curve(side) {
+        for &(p, e, l2, run, l) in neck_curve(cut, side) {
             let (qx, qy) = (ax - p.0, y - p.1);
             let u = ((qx * e.0 + qy * e.1) / l2).clamp(0.0, 1.0);
             let d = (qx - e.0 * u).powi(2) + (qy - e.1 * u).powi(2);
@@ -93,14 +147,14 @@ pub fn zone(side: Side, x: f32, y: f32) -> Zone {
         }
         neck = neck.sqrt();
     }
-    let slope = (SHOULDER.1) / (SHOULDER.0 - NECK_HALF);
+    let slope = (c.shoulder.1) / (c.shoulder.0 - c.neck_half);
     Zone {
         neck: neck.min(99.0),
         neck_along: along * x.signum(),
-        hem: y - HEM_Y,
-        cuff: if ax > line { SLEEVE_LEN - s } else { 99.0 },
+        hem: y - c.hem_y,
+        cuff: if ax > line { c.sleeve_len - s } else { 99.0 },
         armhole: ax - line,
-        shoulder: if ax < SHOULDER.0 { slope * (ax - NECK_HALF) - y } else { 99.0 },
+        shoulder: if ax < c.shoulder.0 { slope * (ax - c.neck_half) - y } else { 99.0 },
         sleeve_s: s,
         sleeve_t: t,
     }
@@ -108,6 +162,7 @@ pub fn zone(side: Side, x: f32, y: f32) -> Zone {
 
 #[derive(Clone)]
 pub struct Mesh2 {
+    pub cut: Cut,
     /// Souradnice ve strihu.
     pub uv: Vec<[f32; 2]>,
     pub tris: Vec<[u32; 3]>,
@@ -283,23 +338,27 @@ fn delaunay(p: &[(f64, f64)]) -> Vec<[u32; 3]> {
 }
 
 /// Polotovar tricka: dva dily spojene ve svech do jedne site.
-pub fn tshirt(h: f32, seed: u64) -> Mesh2 {
+pub fn tshirt(cut: Cut, h: f32, seed: u64) -> Mesh2 {
+    let c = cut.spec();
+    let (n, s, u) = (c.neck_half, c.shoulder, c.underarm);
+    let top_cuff = (s.0 + c.sleeve_dir.0 * c.sleeve_len, s.1 + c.sleeve_dir.1 * c.sleeve_len);
+    let low_cuff = (top_cuff.0 + c.sleeve_dir.1 * c.cuff, top_cuff.1 - c.sleeve_dir.0 * c.cuff);
     let mut rng = Rng::new(seed);
     // Prava polovina svu: od krku pres rameno k manzete, podpazi a bok k lemu.
     let top = even(
         &[
-            vec![(NECK_HALF, 0.0)],
-            curve([(NECK_HALF + 1.0, -0.3), (17.0, -2.6), (22.5, -4.0), (27.0, -6.6)], 16),
-            vec![CUFF_TOP],
+            vec![(n, 0.0)],
+            curve([(n + 1.0, -0.3), (n + (s.0 - n) * 0.52, s.1 * 0.52), (s.0 - 1.5, s.1 * 0.8), (s.0 + 3.0, s.1 - 1.6)], 16),
+            vec![top_cuff],
         ]
         .concat(),
         h,
     );
     let low = even(
         &[
-            vec![CUFF_LOW],
-            curve([(30.2, -29.8), (27.6, -28.2), (26.4, -29.6), (26.3, -33.0)], 12),
-            vec![(25.9, -50.0), (26.6, HEM_Y)],
+            vec![low_cuff],
+            curve([(u.0 + 3.7, u.1 - 1.3), (u.0 + 1.1, u.1 + 0.3), (u.0 - 0.1, u.1 - 1.1), (u.0 - 0.2, u.1 - 4.5)], 12),
+            vec![(u.0 - 0.6, (u.1 + c.hem_y) * 0.5), (u.0 + 0.1, c.hem_y)],
         ]
         .concat(),
         h,
@@ -328,8 +387,8 @@ pub fn tshirt(h: f32, seed: u64) -> Mesh2 {
             &(0..=60)
                 .map(|i| {
                     let a = (i as f32 / 60.0 - 0.5) * std::f32::consts::PI;
-                    let x = NECK_HALF * a.sin();
-                    (x, neck_y(sd, x))
+                    let x = n * a.sin();
+                    (x, neck_y(cut, sd, x))
                 })
                 .collect::<Vec<_>>(),
             h * 0.8,
@@ -351,10 +410,10 @@ pub fn tshirt(h: f32, seed: u64) -> Mesh2 {
         }
         let ring = clean;
         let mut pts = ring.clone();
-        let rows = (78.0 / (h * 0.866)) as i32;
+        let rows = ((6.0 - c.hem_y) / (h * 0.866)) as i32;
         for r in 0..rows {
             let y = 2.0 - r as f32 * h * 0.866;
-            let cols = (46.0 / h) as i32;
+            let cols = ((top_cuff.0 + 3.0) / h) as i32;
             for c in -cols..=cols {
                 let x = (c as f32 + if r & 1 == 1 { 0.5 } else { 0.0 }) * h;
                 let p = (x + (rng.f() - 0.5) * h * 0.35, y + (rng.f() - 0.5) * h * 0.35);
@@ -405,13 +464,14 @@ pub fn tshirt(h: f32, seed: u64) -> Mesh2 {
             side.push(sd);
         }
     }
-    Mesh2 { uv, tris, side, seam, vside }
+    Mesh2 { cut, uv, tris, side, seam, vside }
 }
 
 /// Zeber u krku je mensi nez vykroj, proto krk drzi tvar.
-pub fn tightness(side: Side, x: f32, y: f32) -> f32 {
-    let z = zone(side, x, y);
-    1.0 - 0.07 * (1.0 - smoothstep(RIB * 0.7, RIB * 1.3, z.neck))
+pub fn tightness(cut: Cut, side: Side, x: f32, y: f32) -> f32 {
+    let z = zone(cut, side, x, y);
+    let rib = cut.spec().rib;
+    1.0 - 0.07 * (1.0 - smoothstep(rib * 0.7, rib * 1.3, z.neck))
 }
 
 #[cfg(test)]
@@ -420,7 +480,11 @@ mod tests {
 
     #[test]
     fn panels_are_sewn_and_cover_the_outline() {
-        let m = tshirt(1.6, 1);
+        CUTS.into_iter().for_each(check);
+    }
+
+    fn check(cut: Cut) {
+        let m = tshirt(cut, 1.6, 1);
         let mut edges: HashMap<(u32, u32), u32> = HashMap::new();
         let mut area = 0.0;
         for t in &m.tris {
@@ -431,7 +495,7 @@ mod tests {
                 *edges.entry((a.min(b), a.max(b))).or_default() += 1;
             }
         }
-        assert!(edges.values().all(|&n| n <= 2), "sit musi byt plocha bez vetveni");
+        assert!(edges.values().all(|&n| n <= 2), "{cut:?}: sit musi byt plocha bez vetveni");
         // Otevrene smi byt jen krk, lem a dve manzety: kazdy okraj je uzavrena smycka.
         let open: Vec<_> = edges.iter().filter(|(_, &n)| n == 1).map(|(e, _)| *e).collect();
         let mut parent: HashMap<u32, u32> = HashMap::new();
@@ -445,7 +509,9 @@ mod tests {
         }
         let keys: Vec<u32> = parent.keys().copied().collect();
         let loops: std::collections::HashSet<u32> = keys.into_iter().map(|v| root(&mut parent, v)).collect();
-        assert_eq!(loops.len(), 4, "krk, lem a dve manzety");
-        assert!(area > 8000.0 && area < 10000.0, "plocha {area}");
+        assert_eq!(loops.len(), 4, "{cut:?}: krk, lem a dve manzety");
+        let c = cut.spec();
+        let want = -4.0 * c.underarm.0 * c.hem_y;
+        assert!(area > want * 0.95 && area < want * 1.35, "{cut:?}: plocha {area}, trup {want}");
     }
 }

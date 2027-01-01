@@ -1,10 +1,13 @@
 //! Z ustalene latky udela hladkou sit k vykresleni.
 
 use crate::math::*;
-use crate::pattern::{zone, Mesh2, Side, RIB};
+use crate::cloth::Pose;
+use crate::pattern::{zone, Cut, Mesh2, Side};
 use std::collections::HashMap;
 
 pub struct Garment {
+    pub cut: Cut,
+    pub pose: Pose,
     pub p: Vec<V3>,
     pub n: Vec<V3>,
     pub uv: Vec<[f32; 2]>,
@@ -104,7 +107,7 @@ fn subdivide(p: &[V3], uv: &[[f32; 2]], tris: &[[u32; 3]], side: &[Side]) -> Gar
         nt.extend([[t[0], m[0], m[2]], [m[0], t[1], m[1]], [m[2], m[1], t[2]], m]);
         ns.extend([s; 4]);
     }
-    Garment { n: vec![], p: np, uv: nuv, tris: nt, side: ns }
+    Garment { cut: Cut::Regular, pose: Pose::Ghost, n: vec![], p: np, uv: nuv, tris: nt, side: ns }
 }
 
 fn normals(p: &[V3], tris: &[[u32; 3]]) -> Vec<V3> {
@@ -120,8 +123,10 @@ fn normals(p: &[V3], tris: &[[u32; 3]]) -> Vec<V3> {
 }
 
 impl Garment {
-    pub fn new(m: &Mesh2, p: &[V3]) -> Garment {
+    pub fn new(m: &Mesh2, p: &[V3], pose: Pose) -> Garment {
         let mut g = subdivide(p, &m.uv, &m.tris, &m.side);
+        (g.cut, g.pose) = (m.cut, pose);
+        let rib_width = m.cut.spec().rib;
         g.n = normals(&g.p, &g.tris);
         let mut sd = vec![Side::Front; g.p.len()];
         for (t, &s) in g.tris.iter().zip(&g.side) {
@@ -131,8 +136,8 @@ impl Garment {
         }
         // Zebrovany limec a zalozeny lem vystupuji nad latku.
         for i in 0..g.p.len() {
-            let z = zone(sd[i], g.uv[i][0], g.uv[i][1]);
-            let k = (z.neck / RIB).clamp(0.0, 1.0);
+            let z = zone(g.cut, sd[i], g.uv[i][0], g.uv[i][1]);
+            let k = (z.neck / rib_width).clamp(0.0, 1.0);
             let rib = 0.3 * (1.0 - k.powi(6)) * (0.6 + 0.4 * (k * std::f32::consts::PI).sin());
             let hem = 0.1 * (1.0 - smoothstep(2.4, 3.0, z.hem.min(z.cuff)));
             g.p[i] += g.n[i] * (rib + hem);
@@ -158,7 +163,7 @@ impl Garment {
             let [ia, ib] = [a, b].map(|v| {
                 *inner.entry(v).or_insert_with(|| {
                     let i = v as usize;
-                    let z = zone(sd[i], self.uv[i][0], self.uv[i][1]);
+                    let z = zone(self.cut, sd[i], self.uv[i][0], self.uv[i][1]);
                     let w = if z.neck < 1.0 { 0.45 } else { 0.2 };
                     self.p.push(self.p[i] - self.n[i] * w);
                     self.n.push(-self.n[i]);

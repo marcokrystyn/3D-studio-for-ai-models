@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { askClaude } from './claude.mjs'
+import { listSkills, readExtras } from './skills.mjs'
 import { buildPrompt, readBrief, SCHEMA, toRequest } from './plan.mjs'
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url))
@@ -44,7 +45,7 @@ export const createStudio = ({ ask = askClaude } = {}) => {
       res.on('close', () => stop.abort())
       try {
         const brief = readBrief(await readJson(req))
-        const plan = await ask(buildPrompt(brief), SCHEMA, { signal: stop.signal })
+        const plan = await ask(buildPrompt(brief, await readExtras()), SCHEMA, { signal: stop.signal })
         json(200, toRequest(plan, brief, randomUUID()))
       } catch (e) {
         if (!res.destroyed) json(e instanceof SyntaxError ? 400 : 502, { error: e.message })
@@ -52,6 +53,14 @@ export const createStudio = ({ ask = askClaude } = {}) => {
         busy = false
       }
       return
+    }
+
+    if (path === '/api/skills') {
+      try {
+        return json(200, await listSkills())
+      } catch {
+        return json(500, { error: 'Skilly se nepodařilo načíst' })
+      }
     }
 
     if (path === '/') return res.writeHead(302, { location: '/demo/index.html' }).end()

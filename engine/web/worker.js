@@ -17,13 +17,17 @@ const actions = {
   async init({ module }) {
     wasm = (await WebAssembly.instantiate(module, {})).exports
   },
-  paint({ garment, background, prints }) {
-    wasm.set_colors(garment, background)
-    for (const p of prints)
-      withBuffer(p.rgba, ptr => wasm.add_print(ptr, p.width, p.height, p.place, p.cm, p.dx, p.dy))
+  garment({ data }) {
+    withBuffer(data, ptr => wasm.set_garment(ptr, data.byteLength))
   },
-  scene({ view, width, height, zoom, light }) {
-    wasm.set_scene(view, width, height, zoom, light.key, light.fill, light.top, light.sky)
+  paint({ garment, background, fabric, surface, prints }) {
+    wasm.set_colors(garment, background, fabric, surface)
+    for (const p of prints)
+      withBuffer(p.rgba, ptr => wasm.add_print(ptr, p.width, p.height, p.place, p.ink, p.cm, p.dx, p.dy))
+  },
+  scene({ view, width, height, zoom, focus, x, y, light: l }) {
+    wasm.set_scene(view, width, height, zoom, focus, x, y, l.key, l.fill, l.top, l.sky, l.rim, l.left, l.up, l.size)
+    return wasm.pixel_size()
   },
   rows({ y0, y1, width, spp, seed, channels }) {
     const ptr = wasm.render_rows(y0, y1, spp, seed)
@@ -46,7 +50,7 @@ const actions = {
 onmessage = async ({ data: { id, action, args } }) => {
   try {
     const value = await actions[action](args)
-    const list = value?.texture ? [value.texture, value.data, value.index] : value ? [value] : []
+    const list = value?.texture ? [value.texture, value.data, value.index] : value?.buffer ? [value] : []
     postMessage({ id, value }, list.map(v => v.buffer))
   } catch (error) {
     postMessage({ id, error: String(error?.message ?? error) })

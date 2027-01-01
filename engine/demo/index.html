@@ -9,18 +9,39 @@
 <body>
 <main>
   <section class="stage">
-    <img id="image" alt="Vykreslené tričko" hidden>
-    <p id="empty">Připravuji engine…</p>
+    <div class="view">
+      <img id="image" alt="Vykreslené tričko" hidden>
+      <p id="empty">Připravuji engine…</p>
+    </div>
     <progress id="progress" max="1" value="0" hidden></progress>
+    <div id="shots" class="shots"></div>
   </section>
   <form id="form">
     <h1>Zkušební stránka enginu</h1>
     <label>Co chceš vidět
-      <textarea id="wish" rows="3" placeholder="Třeba: černé tričko s velkou grafikou, dramatické světlo"></textarea>
+      <textarea id="wish" rows="4" placeholder="Třeba: oversized tričko z těžké bavlny, černé, velká grafika na zádech, položené na betonu"></textarea>
     </label>
+    <label>Potisk <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
     <button type="button" id="ask">Navrhnout s Claudem</button>
     <p id="note" role="status"></p>
-    <label>Potisk <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+
+    <section id="questions" hidden>
+      <h2>Ještě potřebuji vědět</h2>
+      <div id="fields"></div>
+      <div class="row"><button type="button" id="answer">Odpovědět</button><button type="button" id="decide">Rozhodni za mě</button></div>
+    </section>
+    <section id="brief" hidden><h2>Zadání</h2><ul></ul></section>
+    <section id="pack" hidden><h2>Prompty pro jiný generátor</h2><p>Tohle engine neumí. Prompt vlož do generátoru obrázků spolu s potiskem.</p><div></div></section>
+    <section id="report" hidden><h2>Kontrola výsledku</h2><ul></ul></section>
+
+    <h2>Tričko</h2>
+    <div class="row">
+      <label>Typ <select id="type"></select></label>
+      <label>Střih <select id="cut"></select></label>
+      <label>Látka <select id="fabric"></select></label>
+      <label>Barva <input type="color" id="color" value="#1a1a1a"></label>
+    </div>
+    <h2>Potisk</h2>
     <div class="row">
       <label>Místo
         <select id="placement">
@@ -28,31 +49,33 @@
           <option value="left-sleeve">Levý rukáv</option><option value="right-sleeve">Pravý rukáv</option>
         </select>
       </label>
-      <label>Šířka cm <input type="number" id="widthCm" value="30" min="1" max="40" step="0.5"></label>
-      <label>Doprava cm <input type="number" id="offsetXCm" value="0" step="0.5"></label>
-      <label>Dolů cm <input type="number" id="offsetYCm" value="-5" step="0.5"></label>
+      <label>Technika <select id="technique"></select></label>
+      <label>Šířka cm <input type="number" id="widthCm" value="30" min="1" max="60" step="any"></label>
+      <label>Doprava cm <input type="number" id="offsetXCm" value="0" step="any"></label>
+      <label>Dolů cm <input type="number" id="offsetYCm" value="-5" step="any"></label>
+      <label class="check"><input type="checkbox" id="allOver"> Vzor po celém tričku</label>
     </div>
+    <h2>Fotka</h2>
     <div class="row">
-      <label>Tričko <input type="color" id="color" value="#1a1a1a"></label>
-      <label>Pozadí <input type="color" id="background" value="#e6e6e6"></label>
       <label>Úhel
         <select id="angle">
           <option value="front">Zepředu</option><option value="three-quarter">Ze tří čtvrtin</option>
           <option value="back">Zezadu</option><option value="left">Zleva</option><option value="right">Zprava</option>
         </select>
       </label>
-      <label>Světlo
-        <select id="light"><option value="studio">Studio</option><option value="soft">Jemné</option><option value="dramatic">Dramatické</option></select>
-      </label>
-      <label>Záběr
-        <select id="framing"><option value="full">Celé tričko</option><option value="detail">Detail</option></select>
-      </label>
+      <label>Záběr <select id="framing"></select></label>
+      <label>Světlo <select id="light"></select></label>
+      <label>Formát <select id="ratio"></select></label>
+      <label>Podklad <select id="surface"></select></label>
+      <label>Barva pozadí <input type="color" id="background" value="#e6e6e6"></label>
       <label>Kvalita
         <select id="quality"><option value="draft">Náhled</option><option value="standard" selected>Běžná</option><option value="high">Vysoká</option></select>
       </label>
     </div>
     <button id="render">Vykreslit</button>
+    <button type="button" id="turn">Vykreslit ze všech stran</button>
     <p class="links"><a id="png" download="mockup.png" hidden>Stáhnout obrázek</a><button type="button" id="model">Stáhnout 3D model</button></p>
+    <details><summary>Skilly, kterými se Claude řídí</summary><dl id="skills"></dl></details>
   </form>
 </main>
 <script type="module" src="demo.js"></script>

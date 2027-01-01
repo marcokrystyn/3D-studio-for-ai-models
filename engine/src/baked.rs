@@ -1,14 +1,33 @@
-//! Hotove tricko pribalene v binarce, aby prohlizec nemusel simulovat latku.
+//! Ulozene ustalene tricko, aby prohlizec nemusel simulovat latku.
 
 use crate::math::{v3, V3};
-use crate::pattern::{Mesh2, Side};
+use crate::cloth::Pose;
+use crate::pattern::{Cut, Mesh2, Side, CUTS};
 
-static TSHIRT: &[u8] = include_bytes!("../assets/tshirt.bin");
 /// Delka 1 cm v ulozenych celych cislech; presnost je 0,05 mm.
 const UNIT: f32 = 200.0;
 
-pub fn encode(m: &Mesh2, p: &[V3]) -> Vec<u8> {
+/// (strih, poloha, tezka latka). Lezici tricko se podle vahy nelisi.
+pub fn variants() -> Vec<(Cut, Pose, bool)> {
     let mut out = vec![];
+    for cut in CUTS {
+        out.extend([(cut, Pose::Ghost, false), (cut, Pose::Ghost, true), (cut, Pose::FlatFront, false), (cut, Pose::FlatBack, false)]);
+    }
+    out
+}
+
+pub fn name(cut: Cut, pose: Pose, heavy: bool) -> String {
+    let pose = match pose {
+        Pose::Ghost if heavy => "ghost-heavy",
+        Pose::Ghost => "ghost-light",
+        Pose::FlatFront => "flat-front",
+        Pose::FlatBack => "flat-back",
+    };
+    format!("{cut:?}-{pose}.bin").to_lowercase()
+}
+
+pub fn encode(m: &Mesh2, p: &[V3], pose: Pose) -> Vec<u8> {
+    let mut out = vec![m.cut as u8, pose as u8, 0, 0];
     out.extend((m.uv.len() as u32).to_le_bytes());
     out.extend((m.tris.len() as u32).to_le_bytes());
     for (uv, p) in m.uv.iter().zip(p) {
@@ -23,7 +42,10 @@ pub fn encode(m: &Mesh2, p: &[V3]) -> Vec<u8> {
     out
 }
 
-pub fn decode(b: &[u8]) -> (Mesh2, Vec<V3>) {
+pub fn decode(b: &[u8]) -> (Mesh2, Vec<V3>, Pose) {
+    let cut = CUTS[b[0] as usize % CUTS.len()];
+    let pose = [Pose::Ghost, Pose::FlatFront, Pose::FlatBack][b[1] as usize % 3];
+    let b = &b[4..];
     let n = |i: usize| u32::from_le_bytes(b[i..i + 4].try_into().unwrap()) as usize;
     let (nv, nt) = (n(0), n(4));
     let short = |i: usize| [b[i], b[i + 1]];
@@ -39,11 +61,7 @@ pub fn decode(b: &[u8]) -> (Mesh2, Vec<V3>) {
         .map(|i| std::array::from_fn(|k| u16::from_le_bytes(short(tris_at + i * 6 + k * 2)) as u32))
         .collect();
     let side = b[side_at..side_at + nt].iter().map(|s| if *s == 0 { Side::Front } else { Side::Back }).collect();
-    (Mesh2 { uv, tris, side, seam: vec![], vside: vec![] }, p)
-}
-
-pub fn tshirt() -> (Mesh2, Vec<V3>) {
-    decode(TSHIRT)
+    (Mesh2 { cut, uv, tris, side, seam: vec![], vside: vec![] }, p, pose)
 }
 
 #[cfg(test)]
@@ -52,17 +70,22 @@ mod tests {
 
     #[test]
     fn survives_the_round_trip() {
-        let m = crate::pattern::tshirt(3.0, 1);
+        let m = crate::pattern::tshirt(Cut::Cropped, 3.0, 1);
         let p: Vec<V3> = m.uv.iter().map(|u| v3(u[0], u[1], 1.234)).collect();
-        let (n, q) = decode(&encode(&m, &p));
+        let (n, q, pose) = decode(&encode(&m, &p, Pose::FlatBack));
+        assert!(n.cut == Cut::Cropped && pose == Pose::FlatBack);
         assert_eq!(m.tris, n.tris);
         assert!(m.side == n.side);
         assert!(p.iter().zip(&q).all(|(a, b)| (*a - *b).len() < 0.01));
     }
 
     #[test]
-    fn packed_tshirt_is_valid() {
-        let (m, p) = tshirt();
-        assert!(p.len() > 5000 && m.tris.iter().flatten().all(|v| (*v as usize) < p.len()));
+    fn every_garment_file_is_valid() {
+        for (cut, pose, heavy) in variants() {
+            let file = format!("{}/web/garments/{}", env!("CARGO_MANIFEST_DIR"), name(cut, pose, heavy));
+            let (m, p, q) = decode(&std::fs::read(&file).expect(&file));
+            assert!(m.cut == cut && q == pose, "{file}");
+            assert!(p.len() > 5000 && m.tris.iter().flatten().all(|v| (*v as usize) < p.len()), "{file}");
+        }
     }
 }

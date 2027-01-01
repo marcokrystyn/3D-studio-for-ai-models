@@ -1,7 +1,27 @@
 //! Simulace latky (XPBD s malymi kroky) na neviditelne figurine.
 
 use crate::math::*;
-use crate::pattern::{tightness, Mesh2, Side};
+use crate::pattern::{tightness, zone, Mesh2, Side};
+
+/// Jak je tricko nafocene.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Pose {
+    /// Na neviditelne figurine.
+    Ghost,
+    /// Polozene na stole, nahore je predek nebo zada.
+    FlatFront,
+    FlatBack,
+}
+
+impl Pose {
+    pub fn flat(self) -> bool {
+        self != Pose::Ghost
+    }
+    fn up(self) -> f32 {
+        if self == Pose::FlatBack { -1.0 } else { 1.0 }
+    }
+}
+
 use std::collections::HashMap;
 
 struct Link {
@@ -20,6 +40,7 @@ pub struct Cloth {
     /// Poloha ve strihu a dil, podle nich se pozna soused od cizi latky.
     home: Vec<([f32; 2], i8, f32)>,
     frame: u32,
+    pose: Pose,
 }
 
 pub const FRAMES: u32 = 260;
@@ -103,11 +124,49 @@ impl Body {
     }
 }
 
+/// Zahyby, ktere zbudou po polozeni: posun ke hrebenu v x a y a jeho vyska.
+/// Hrebeny vychazeji z podpazi a bezi pres telo, jako kdyz se tricko uhladi rukou.
+fn creases(x: f32, y: f32, seed: u64) -> (f32, f32, f32) {
+    let mut rng = Rng::new(seed * 77 + 5);
+    let (mut sx, mut sy, mut z) = (0.0, 0.0, 0.0);
+    for i in 0..15 {
+        let mirror = if i % 2 == 0 { 1.0 } else { -1.0 };
+        // (stred, sklon, pulka delky)
+        let (cx, cy, angle, long) = match i {
+            0..=5 => (mirror * (17.0 - 9.0 * rng.f()), -34.0 - 16.0 * rng.f(), mirror * (40.0 + 32.0 * rng.f()), 9.0 + 7.0 * rng.f()),
+            6..=11 => (mirror * 20.0 * rng.f(), -46.0 - 20.0 * rng.f(), 90.0 + 24.0 * (rng.f() - 0.5), 10.0 + 9.0 * rng.f()),
+            _ => (mirror * (25.0 + 5.0 * rng.f()), -15.0 - 5.0 * rng.f(), mirror * (20.0 + 60.0 * rng.f()), 6.0 + 4.0 * rng.f()),
+        };
+        let (s, c) = (angle as f32).to_radians().sin_cos();
+        let (dx, dy) = (x - cx, y - cy);
+        let along = (dx * c + dy * s) / long;
+        let bow = (along * 1.7 + i as f32).sin() * 1.3;
+        let across = -dx * s + dy * c + bow;
+        let (h, w) = (0.7 + 0.7 * rng.f(), 2.0 + 2.2 * rng.f());
+        let fade = (-along * along * 0.9).exp();
+        let high = h * fade;
+        z += high * (-(across / w).powi(2)).exp();
+        // O kolik se latka kvuli hrebenu zkrati.
+        let pull = -0.63 * high * high / w * (across / w).tanh();
+        sx -= s * pull;
+        sy += c * pull;
+    }
+    (sx, sy, z)
+}
+
 impl Cloth {
-    pub fn new(m: &Mesh2, seed: u64) -> Cloth {
+    /// `bend` je poddajnost v ohybu: lehka latka kolem 1.4e-3, tezka 1.8e-4.
+    pub fn new(m: &Mesh2, seed: u64, pose: Pose, bend: f32) -> Cloth {
         let mut rng = Rng::new(seed ^ 77);
         let p: Vec<V3> = (0..m.uv.len())
             .map(|i| {
+                let [x, y] = m.uv[i];
+                if pose.flat() {
+                    let top = m.vside[i] as f32 * pose.up();
+                    let (sx, sy, rise) = creases(x, y, seed);
+                    let z = 1.0 + top * 0.45 + rise * if top < 0.0 { 0.55 } else { 1.0 };
+                    return v3(x + sx, y + sy, z * pose.up());
+                }
                 let z = (2.6 * m.seam[i].sqrt()).min(13.5) * m.vside[i] as f32;
                 v3(m.uv[i][0], m.uv[i][1], z + (rng.f() - 0.5) * 0.2)
             })
@@ -126,7 +185,7 @@ impl Cloth {
                     None => {
                         edges.insert(k, (c, sd));
                         let (ua, ub) = (m.uv[a as usize], m.uv[b as usize]);
-                        let tight = tightness(sd, (ua[0] + ub[0]) * 0.5, (ua[1] + ub[1]) * 0.5);
+                        let tight = tightness(m.cut, sd, (ua[0] + ub[0]) * 0.5, (ua[1] + ub[1]) * 0.5);
                         links.push(Link { a, b, rest: d2(a, b) * tight, soft: 2e-8 });
                     }
                     Some(&(o, os)) => {
@@ -139,8 +198,12 @@ impl Cloth {
                         };
                         let rest = if os == sd { d2(o, c) } else { high(o) + high(c) };
                         // Limec je dvojity a tuzsi.
-                        let rib = tightness(sd, ua[0], ua[1]) < 0.97;
-                        links.push(Link { a: o, b: c, rest, soft: if rib { 3e-6 } else { 9e-4 } });
+                        let rib = tightness(m.cut, sd, ua[0], ua[1]) < 0.97;
+                        // Horni hrana rukavu sev nema, latka tam jen prechazi pres rameno.
+                        let z = zone(m.cut, sd, (ua[0] + ub[0]) * 0.5, (ua[1] + ub[1]) * 0.5);
+                        let over = z.shoulder < 2.5 || (z.armhole > 0.0 && z.sleeve_t < 2.5);
+                        let soft = if rib { 3e-6 } else if over { bend * 0.03 } else { bend };
+                        links.push(Link { a: o, b: c, rest, soft });
                     }
                 }
             }
@@ -150,7 +213,7 @@ impl Cloth {
             let j = rng.u32() as usize % (i + 1);
             links.swap(i, j);
         }
-        Cloth { v: vec![V3::ZERO; p.len()], slack: vec![0.0; p.len()], home: (0..p.len()).map(|i| (m.uv[i], m.vside[i] as i8, m.seam[i])).collect(), p, links, frame: 0 }
+        Cloth { v: vec![V3::ZERO; p.len()], slack: vec![0.0; p.len()], home: (0..p.len()).map(|i| (m.uv[i], m.vside[i] as i8, m.seam[i])).collect(), p, links, frame: 0, pose }
     }
 
     /// Dvojice vrcholu, ktere se v tomto snimku mohou dotknout.
@@ -181,6 +244,9 @@ impl Cloth {
 
     /// Jeden snimek. Vraci false, kdyz je latka ustalena.
     pub fn step(&mut self) -> bool {
+        if self.pose.flat() {
+            return self.step_flat();
+        }
         if self.frame >= FRAMES {
             return false;
         }
@@ -253,6 +319,51 @@ impl Cloth {
         self.frame < FRAMES
     }
 
+    fn step_flat(&mut self) -> bool {
+        const LENGTH: u32 = 150;
+        let up = self.pose.up();
+        let substeps = 12;
+        let h = 1.0 / 60.0 / substeps as f32;
+        let inv = 1.0 / (h * h);
+        let damp = if self.frame < 90 { 0.997f32 } else { 0.98 };
+        let mut old = self.p.clone();
+        for _ in 0..substeps {
+            for i in 0..self.p.len() {
+                self.v[i].z -= 700.0 * up * h;
+                old[i] = self.p[i];
+                self.p[i] += self.v[i] * h;
+            }
+            for l in &self.links {
+                let (a, b) = (l.a as usize, l.b as usize);
+                let d = self.p[a] - self.p[b];
+                let len = d.len();
+                if len < 1e-6 {
+                    continue;
+                }
+                let c = (len - l.rest) / (2.0 + l.soft * inv) / len;
+                self.p[a] -= d * c;
+                self.p[b] += d * c;
+            }
+            for i in 0..self.p.len() {
+                // Spodni dil lezi na stole, horni na spodnim.
+                let top = self.home[i].1 as f32 * up;
+                let (lo, hi) = if top < 0.0 { (0.5, 0.75) } else if top > 0.0 { (0.95, 9.0) } else { (0.6, 9.0) };
+                let z = self.p[i].z * up;
+                if z < lo || z > hi {
+                    let slide = self.p[i] - old[i];
+                    let grip = if top < 0.0 { 0.97 } else { 0.9 };
+                    self.p[i] -= v3(slide.x, slide.y, 0.0) * grip;
+                    self.p[i].z = z.clamp(lo, hi) * up;
+                }
+                let v = (self.p[i] - old[i]) * (1.0 / h) * damp;
+                let s = v.len();
+                self.v[i] = if s > 200.0 { v * (200.0 / s) } else { v };
+            }
+        }
+        self.frame += 1;
+        self.frame < LENGTH
+    }
+
     /// Prumerne protazeni latky, 0 je presne podle strihu.
     pub fn stretch(&self) -> f32 {
         let (mut sum, mut n) = (0.0, 0.0);
@@ -275,11 +386,12 @@ impl Cloth {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pattern::Cut;
 
     #[test]
     fn cloth_settles_on_the_body() {
-        let m = crate::pattern::tshirt(2.2, 1);
-        let mut c = Cloth::new(&m, 1);
+        let m = crate::pattern::tshirt(Cut::Regular, 2.2, 1);
+        let mut c = Cloth::new(&m, 1, Pose::Ghost, 9e-4);
         while c.step() {}
         let body = Body::new(66.0, 0.0);
         assert!(c.p.iter().all(|p| p.x.is_finite() && p.len() < 120.0), "latka uletela");
@@ -288,5 +400,17 @@ mod tests {
         assert!(c.stretch().abs() < 0.03, "latka je natazena o {}", c.stretch());
         let low = c.p.iter().map(|p| p.y).fold(0.0, f32::min);
         assert!(low < -62.0 && low > -80.0, "lem je v {low}");
+    }
+
+    #[test]
+    fn flat_lay_stays_on_the_table() {
+        for pose in [Pose::FlatFront, Pose::FlatBack] {
+            let m = crate::pattern::tshirt(Cut::Oversized, 2.2, 1);
+            let mut c = Cloth::new(&m, 1, pose, 6e-4);
+            while c.step() {}
+            let z: Vec<f32> = c.p.iter().map(|p| p.z * pose.up()).collect();
+            assert!(z.iter().all(|z| *z > 0.4 && *z < 7.0), "vyska mimo stul");
+            assert!(c.speed() < 6.0, "latka se nehybe: {}", c.speed());
+        }
     }
 }

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3D Studio | Apparel mockups for your artwork</title>
+  <meta name="description" content="See your artwork on a T-shirt or hoodie before you print it. Upload an image, place it to the centimeter and create a mockup in your browser.">
+  <meta name="theme-color" content="#050506">
+  <!-- Musí být přímo v hlavičce: prohlížeč o přechodu rozhoduje dřív, než načte glass.css. -->
+  <style>@view-transition { navigation: auto; }</style>
+  <script>
+    // Přechod je jen ozdoba: když ho prohlížeč přeskočí (karta na pozadí, pomalé načtení), nesmí to být chyba.
+    for (const type of ['pageswap', 'pagereveal']) {
+      addEventListener(type, event => {
+        const transition = event.viewTransition
+        if (!transition) return
+        transition.ready.then(() => { window.pageTransition = 'played' }, () => { window.pageTransition = 'skipped' })
+        transition.finished.catch(() => {})
+      })
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap">
+  <link rel="stylesheet" href="../glass.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="script.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <div class="ambient" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
+  </div>
+
+  <header class="nav-wrap">
+    <nav class="nav glass" aria-label="Main">
+      <a class="wordmark" href="#content" aria-label="3D Studio, back to top">
+        <span class="wordmark-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>
+        <span>3D Studio</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#examples">Examples</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn btn-primary nav-cta" href="../">Open studio</a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="bar-top" d="M4 8h16"/><path class="bar-bottom" d="M4 16h16"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="content">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="enter" style="--i: 0">See your artwork on the garment before you print it.</h1>
+      <p class="hero-lead enter" style="--i: 1">3D Studio puts an AI model to work as your apparel mockup designer. Upload an image, place it to the centimeter and create the mockup in your browser.</p>
+      <div class="hero-actions enter" style="--i: 2">
+        <a class="btn btn-primary btn-lg" href="../">Open studio</a>
+        <a class="btn btn-glass btn-lg" href="#how-it-works">See how it works</a>
+      </div>
+
+      <div class="demo glass enter" style="--i: 4">
+        <div class="demo-controls">
+          <div class="demo-field">
+            <span class="demo-label" id="demo-garment">Garment</span>
+            <div class="seg seg-grid" data-seg role="radiogroup" aria-labelledby="demo-garment" style="--cols: 2">
+              <label><input type="radio" name="hero-garment" value="tshirt" checked><span class="seg-option">T-shirt</span></label>
+              <label><input type="radio" name="hero-garment" value="hoodie"><span class="seg-option">Hoodie</span></label>
+            </div>
+          </div>
+          <div class="demo-field">
+            <span class="demo-label" id="demo-area">Print area</span>
+            <div class="seg seg-grid" data-seg role="radiogroup" aria-labelledby="demo-area" style="--cols: 2">
+              <label><input type="radio" name="hero-area" value="front" checked><span class="seg-option">Front</span></label>
+              <label><input type="radio" name="hero-area" value="back"><span class="seg-option">Back</span></label>
+            </div>
+          </div>
+          <div class="demo-field">
+            <label class="demo-label" for="hero-width">Print width <output id="hero-width-value" for="hero-width">26 cm</output></label>
+            <input type="range" id="hero-width" class="range" min="10" max="40" step="1" value="26">
+          </div>
+          <div class="demo-field">
+            <span class="demo-label" id="demo-color">Color</span>
+            <div class="hero-swatches" id="hero-swatches" role="radiogroup" aria-labelledby="demo-color"></div>
+          </div>
+          <p class="demo-note">This is a live layout preview. Upload your own artwork in the studio.</p>
+        </div>
+        <figure class="demo-stage backdrop">
+          <svg id="hero-garment" class="hero-garment" role="img" aria-labelledby="hero-garment-label"></svg>
+          <figcaption id="hero-garment-label" class="visually-hidden" aria-live="polite"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="facts" aria-label="At a glance" data-reveal>
+      <dl>
+        <div><dt>Garments</dt><dd><strong>2</strong><span>T-shirt and hoodie</span></dd></div>
+        <div><dt>Print areas</dt><dd><strong>4</strong><span>Front, back and both sleeves</span></dd></div>
+        <div><dt>Camera angles</dt><dd><strong>5</strong><span>From straight on to three-quarter</span></dd></div>
+        <div><dt>Precision</dt><dd><strong>0.5 cm</strong><span>Steps for size and position</span></dd></div>
+      </dl>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="section-head" data-reveal>
+        <h2 id="features-title">Everything you need to decide where the print goes</h2>
+        <p>Real dimensions and a live preview that updates with every change.</p>
+      </div>
+
+      <div class="bento">
+        <article class="tile glass tile-wide" data-reveal style="--i: 0">
+          <div class="tile-text">
+            <h3>Placement to the centimeter</h3>
+            <p>Set the width and offset of your artwork in centimeters. A 5 cm grid shows exactly where the print lands.</p>
+          </div>
+          <div class="backdrop measure-stage" aria-hidden="true">
+            <svg viewBox="0 0 160 84" class="measure">
+              <path class="measure-grid" d="M-400 -42H560M-400 -21H560M-400 0H560M-400 21H560M-400 42H560M-400 63H560M-400 84H560M-400 105H560M-400 126H560M-400 -60V150M-380 -60V150M-360 -60V150M-340 -60V150M-320 -60V150M-300 -60V150M-280 -60V150M-260 -60V150M-240 -60V150M-220 -60V150M-200 -60V150M-180 -60V150M-160 -60V150M-140 -60V150M-120 -60V150M-100 -60V150M-80 -60V150M-60 -60V150M-40 -60V150M-20 -60V150M0 -60V150M20 -60V150M40 -60V150M60 -60V150M80 -60V150M100 -60V150M120 -60V150M140 -60V150M160 -60V150M180 -60V150M200 -60V150M220 -60V150M240 -60V150M260 -60V150M280 -60V150M300 -60V150M320 -60V150M340 -60V150M360 -60V150M380 -60V150M400 -60V150M420 -60V150M440 -60V150M460 -60V150M480 -60V150M500 -60V150M520 -60V150M540 -60V150M560 -60V150"/>
+              <rect x="47" y="18" width="66" height="28" rx="3.5" class="measure-print"/>
+              <text x="80" y="35.4" text-anchor="middle" class="measure-print-text">DEMO</text>
+              <rect x="47" y="18" width="66" height="28" class="measure-frame"/>
+              <path class="measure-dim" d="M47 57H113M47 54.5V59.5M113 54.5V59.5"/>
+              <text x="80" y="69" text-anchor="middle" class="measure-label">28 cm</text>
+            </svg>
+          </div>
+        </article>
+
+        <article class="tile glass" data-reveal style="--i: 1">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          <h3>Your own artwork</h3>
+          <p>Drop in a PNG, JPG, WebP or SVG and see it on the garment right away.</p>
+        </article>
+
+        <article class="tile glass" data-reveal style="--i: 2">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg>
+          <h3>Four print areas</h3>
+          <p>Front, back and both sleeves. Each one remembers its own size and position.</p>
+        </article>
+
+        <article class="tile glass" data-reveal style="--i: 3">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></svg>
+          <h3>Any color</h3>
+          <p>Start from six garment colors or pick an exact shade of your own.</p>
+        </article>
+
+        <article class="tile glass tile-ai" data-reveal style="--i: 4">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg>
+            <h3>An AI model in the designer's chair</h3>
+            <p>Claude skills turn an AI model into a mockup designer that composes the scene from your settings.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works" aria-labelledby="how-title">
+      <div class="section-head" data-reveal>
+        <h2 id="how-title">From image to mockup in four steps</h2>
+        <p>Everything happens in one workspace, and the preview updates as you go.</p>
+      </div>
+      <ol class="steps">
+        <li class="step" data-reveal style="--i: 0"><span class="step-no" aria-hidden="true">1</span><h3>Choose a garment</h3><p>Pick a T-shirt or hoodie and set its color.</p></li>
+        <li class="step" data-reveal style="--i: 1"><span class="step-no" aria-hidden="true">2</span><h3>Upload your artwork</h3><p>Drag an image into the studio or browse your files.</p></li>
+        <li class="step" data-reveal style="--i: 2"><span class="step-no" aria-hidden="true">3</span><h3>Place it precisely</h3><p>Choose the print area, width and offset.</p></li>
+        <li class="step" data-reveal style="--i: 3"><span class="step-no" aria-hidden="true">4</span><h3>Create and download</h3><p>Pick a camera angle, create the mockup and save it.</p></li>
+      </ol>
+    </section>
+
+    <section class="section" id="examples" aria-labelledby="examples-title">
+      <div class="section-head" data-reveal>
+        <h2 id="examples-title">See how placement reads</h2>
+        <p>These are layout previews drawn by the studio. Photorealistic renders will follow once the rendering engine is connected.</p>
+      </div>
+      <ul class="gallery" id="gallery"></ul>
+    </section>
+
+    <section class="section section-faq" id="faq" aria-labelledby="faq-title">
+      <div class="section-head" data-reveal>
+        <h2 id="faq-title">Questions, answered</h2>
+      </div>
+      <div class="faq" data-reveal>
+        <details>
+          <summary>What do I get?</summary>
+          <p>A mockup image you can download, plus a transparent PNG of your layout. The studio can't export 3D models yet.</p>
+        </details>
+        <details>
+          <summary>Which file types can I upload?</summary>
+          <p>PNG, JPG, WebP and SVG. Your artwork appears on the garment as soon as it loads.</p>
+        </details>
+        <details>
+          <summary>How is placement measured?</summary>
+          <p>In centimeters. Offsets start at the center of the print area, as seen facing that side of the garment. Positive values move the artwork right or down, negative values left or up.</p>
+        </details>
+        <details>
+          <summary>Which garments are available?</summary>
+          <p>A T-shirt and a hoodie for now. More garments are still being decided.</p>
+        </details>
+        <details>
+          <summary>Is the studio finished?</summary>
+          <p>It's an early version. You can set up layouts and export them today. The engine that renders final mockups is still in development, so the Mockup view shows a sample result.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="final glass" aria-labelledby="final-title" data-reveal>
+      <h2 id="final-title">Try it with your own artwork</h2>
+      <p>All you need is an image.</p>
+      <a class="btn btn-primary btn-lg" href="../">Open studio</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="wordmark">
+      <span class="wordmark-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>
+      <span>3D Studio</span>
+    </span>
+    <ul class="footer-links">
+      <li><a href="../">Studio</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="https://github.com/marcokrystyn/3D-studio-for-ai-models">GitHub</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

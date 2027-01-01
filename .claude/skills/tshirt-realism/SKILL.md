@@ -10,10 +10,11 @@ Pracuj podle obrázků, ne podle dojmu z kódu. Po každé změně vykresli a po
 ## Postup
 
 1. Vykresli stejné tři záběry před změnou i po ní: bílé zepředu, sytá barva ze tří čtvrtin, černé s potiskem. Bílá ukáže stíny a přepaly, černá vlas a hrany, barva tón.
-   `cargo run --release --bin render -- vystup.ppm front 620 713 12 f2f0ea`
+   `cargo run --release --bin render -- vystup.ppm w=620 h=775 spp=12 color=f2f0ea file=oversized-flat-front ground=1`
+   Všechny klíče jsou na začátku `src/bin/render.rs`.
 2. Najdi jednu největší vadu podle tabulky. Změň jednu věc.
 3. Přibliž hrany: podpaží, límec, manžety, boční obrys. Chyby jsou tam.
-4. Po změně střihu nebo fyziky spusť `cargo run --release --bin bake`. Jinak engine použije staré tričko.
+4. Po změně střihu nebo fyziky spusť `cargo run --release --bin bake`. Jinak engine použije staré tvary. Část jde vybrat jménem: `bake flat`, `bake oversized`.
 5. `cargo test --release`, pak sestav WebAssembly podle `engine/README.md`.
 
 ## Co prozradí umělý obrázek
@@ -26,7 +27,9 @@ Pracuj podle obrázků, ne podle dojmu z kódu. Po každé změně vykresli a po
 | Švy jako nakreslené | tmavá čára místo prohlubně a zvlnění | `fabric.rs`: `groove` v `look` ubrat, v `height` přidat |
 | Papírové okraje | chybí tloušťka | `garment.rs`: `edge_thickness` |
 | Zubaté podpaží | vrstvy látky se protínají | `cloth.rs`: `GAP`, `close_pairs` |
-| Přepálená bílá | moc světla | expozice v `web/request.js` |
+| Barva nesedí s kódem | expozice se počítá z málo osvětlené látky | `exposure` v `web/quality.js` |
+| Ležící tričko jako vyžehlené | málo záhybů při položení | `cloth.rs`: `creases` |
+| Vystouplý potisk bez objemu | nízká výška nebo široký okraj | `fabric.rs`: `Ink::look` |
 | Plochý tvar | doplňkové světlo je moc silné | `render.rs`: poměr hlavního a doplňkového světla |
 | Nálepka místo potisku | potisk nemá strukturu látky | `fabric.rs`: `look`, lesk a tón pod potiskem |
 | Zvlněný potisk | souřadnice se nehladí s tvarem | `garment.rs`: `subdivide` |
