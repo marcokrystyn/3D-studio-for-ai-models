@@ -38,6 +38,32 @@ const result = await engine.render(request, {
 
 Engine umí jen tričko. Na mikinu vrátí `invalid_request`.
 
+Centimetry platí pro velikost L: 53 cm na šířku, 71 cm na délku. `three-quarter` se dívá zepředu na levou stranu toho, kdo tričko nosí. Obrázek je vždy PNG. Jako `imageUrl` potisku stačí `blob:` adresa nahraného souboru.
+
+### Napojení stávajícího UI
+
+Takhle může vypadat `ui/engine.js` místo napodobeniny:
+
+```js
+import { createEngine } from '../engine/web/studio-engine.js'
+
+export class EngineError extends Error {}
+
+let engine
+
+/** Engine bezi primo v prohlizeci, spusti se az s prvnim mockupem. */
+export const createMockup = async (request, { onUpdate, signal } = {}) => {
+  engine ??= createEngine().catch(() => {
+    engine = undefined
+    throw new EngineError('Engine se nepodařilo spustit. Zkus obnovit stránku.')
+  })
+  const result = await (await engine).render(request, { onStatus: onUpdate })
+  signal?.throwIfAborted()
+  onUpdate?.(result)
+  return result
+}
+```
+
 ## Claude účet
 
 `POST /api/design` na místním serveru spustí `claude -p` ve složce studia, takže se načtou skilly z `.claude/skills/`. Běží pod účtem, ke kterému je člověk na svém počítači přihlášený. Claude smí jen načíst skilly: nečte soubory, nespouští příkazy a nechodí na internet.

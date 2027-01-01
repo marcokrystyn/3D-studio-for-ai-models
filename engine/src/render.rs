@@ -241,12 +241,14 @@ impl Scene {
         let (mut o, mut d) = (o, d);
         let mut sum = V3::ZERO;
         let mut k = V3::ONE;
+        let mut cap = V3::ONE * 6.0;
         for bounce in 0..3 {
             let Some(s) = self.surface(o, d, paint, bounce == 0) else {
                 sum += k.mul(self.sky(d));
                 break;
             };
             if bounce == 0 {
+                cap = (s.albedo + V3::ONE * 0.02) * 7.0;
                 let put = [s.albedo.x, s.albedo.y, s.albedo.z, s.ns.x, s.ns.y, s.ns.z, (s.p - o).len()];
                 for (a, b) in aov.iter_mut().zip(put) {
                     *a += b;
@@ -280,8 +282,9 @@ impl Scene {
                 }
             }
             k = k.mul(Scene::bsdf(&s, wo, wi)) * weight;
-            // Slabe odrazy se pocitaji jen obcas, zato s vetsi vahou.
-            let keep = (k.lum() * 4.0).min(1.0);
+            // Slabe odrazy se pocitaji jen obcas, zato s vetsi vahou. Pod tretinu
+            // to nesmi klesnout, jinak jsou na cerne latce svetle tecky.
+            let keep = (k.lum() * 4.0).clamp(0.35, 1.0);
             if rng.f() >= keep {
                 break;
             }
@@ -291,7 +294,7 @@ impl Scene {
             d = wi;
         }
         // Omezeni vzacnych prilis jasnych vzorku.
-        sum.min(V3::ONE * 6.0)
+        sum.min(cap)
     }
 
     pub fn size(&self) -> (usize, usize) {
