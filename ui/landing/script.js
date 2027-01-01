@@ -23,17 +23,20 @@ const viewBox = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`
 const render = (svg, { type, color, placement, widthCm, offsetYCm = 0 }) => {
   svg.replaceChildren()
   svg.setAttribute('viewBox', viewBox)
-  drawGarment(svg, { type, color, side: placement === 'back' ? 'back' : 'front' })
+  const garment = drawGarment(svg, { type, color, side: placement === 'back' ? 'back' : 'front' })
   placePrint(svg, { type, placement, widthCm, offsetYCm, ...PRINT })
+  garment.shade()
 }
 
 /* ---------- Živá ukázka v hero ---------- */
 
 const hero = { type: 'tshirt', color: COLORS[0].hex }
 const WIDTH = { tshirt: 26, hoodie: 24 }
+// Na mikině potisk začíná až pod konci šňůrek.
+const OFFSET_Y = { tshirt: -3, hoodie: 1 }
 
 const drawHero = () =>
-  render($('hero-garment'), { type: hero.type, color: hero.color, placement: 'front', widthCm: WIDTH[hero.type], offsetYCm: -3 })
+  render($('hero-garment'), { type: hero.type, color: hero.color, placement: 'front', widthCm: WIDTH[hero.type], offsetYCm: OFFSET_Y[hero.type] })
 
 const describeHero = () => {
   const name = COLORS.find(c => c.hex === hero.color)?.name ?? hero.color
@@ -76,7 +79,7 @@ const SAMPLES = [
   { type: 'tshirt', color: '#1a1a1a', placement: 'front', widthCm: 28, offsetYCm: -4 },
   { type: 'hoodie', color: '#1f2a44', placement: 'back', widthCm: 24, offsetYCm: -3 },
   { type: 'tshirt', color: '#9a9ca1', placement: 'left-sleeve', widthCm: 9 },
-  { type: 'hoodie', color: '#264d3a', placement: 'front', widthCm: 20, offsetYCm: -3 },
+  { type: 'hoodie', color: '#264d3a', placement: 'front', widthCm: 20, offsetYCm: 1 },
 ]
 
 const initGallery = () => {
@@ -88,7 +91,7 @@ const initGallery = () => {
     item.className = 'gallery-item glass'
     item.dataset.reveal = ''
     item.style.setProperty('--i', i)
-    item.innerHTML = `<div class="light-table gallery-table"><svg role="img" aria-label="${caption}"></svg></div><p>${caption}</p>`
+    item.innerHTML = `<div class="backdrop gallery-table"><svg role="img" aria-label="${caption}"></svg></div><p>${caption}</p>`
     render(item.querySelector('svg'), sample)
     list.appendChild(item)
   })

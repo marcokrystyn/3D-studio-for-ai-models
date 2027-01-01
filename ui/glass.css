@@ -2,28 +2,27 @@
 
 :root {
   /* Barvy */
-  --c-night: #111427;
-  --c-indigo: #2d3c94;
-  --c-bottle: #1d5a45;
-  --c-brick: #a8432f;
-  --c-accent: #ff5a36;
-  --c-accent-hi: #ff7f61;
-  --c-on-accent: #1f0c06;
-  --c-text: #f5f3ef;
-  --c-text-2: rgba(245, 243, 239, 0.8);
-  --c-text-3: rgba(245, 243, 239, 0.72);
-  --c-error: #ffc2b8;
-  --c-table: #ececf1;
-  --c-ink: #1d1e26;
-  --c-ink-2: #55566a;
-  --c-ink-error: #b42318;
+  --c-night: #07080b;        /* studiová černá, pozadí */
+  --c-graphite: #14161c;     /* plné plochy bez skla */
+  --c-steel: #26375a;        /* tlumené světlo vlevo nahoře */
+  --c-plum: #35204a;         /* tlumené světlo vpravo */
+  --c-deep: #0f3440;         /* tlumené světlo dole */
+  --c-soft: #c7d2ff;         /* softbox, drobné jasné světlo */
+  --c-accent: #a9b8ff;       /* ledová modř: fokus, výběr, průběh */
+  --c-on-light: #0a0b10;     /* text na bílém tlačítku */
+  --c-print: #ff5a36;        /* jen ilustrační potisk (jako ukázka v kontraktu) */
+  --c-text: #f2f3f7;
+  --c-text-2: rgba(242, 243, 247, 0.78);
+  --c-text-3: rgba(242, 243, 247, 0.68);
+  --c-error: #ffb9b0;
+  --c-success: #7fe0b0;
 
   /* Sklo */
-  --glass-1: rgba(255, 255, 255, 0.08);
-  --glass-2: rgba(255, 255, 255, 0.13);
-  --glass-3: rgba(255, 255, 255, 0.2);
-  --glass-line: rgba(255, 255, 255, 0.16);
-  --glass-fallback: rgba(27, 31, 58, 0.96);
+  --glass-1: rgba(255, 255, 255, 0.06);
+  --glass-2: rgba(255, 255, 255, 0.11);
+  --glass-3: rgba(255, 255, 255, 0.18);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --glass-fallback: rgba(22, 24, 32, 0.96);
   --glass-blur: blur(28px) saturate(180%);
 
   /* Mezery, mřížka 4/8 px */
@@ -109,7 +108,7 @@ a { color: inherit; }
   padding: var(--s-2) var(--s-4);
   border-radius: var(--r-pill);
   background: var(--c-text);
-  color: var(--c-night);
+  color: var(--c-on-light);
   transform: translateY(-200%);
 }
 
@@ -145,7 +144,7 @@ a { color: inherit; }
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(120% 80% at 50% 110%, rgba(45, 60, 148, 0.35), transparent 60%),
+    radial-gradient(110% 70% at 50% 115%, rgba(38, 55, 90, 0.3), transparent 60%),
     var(--c-night);
 }
 
@@ -155,14 +154,14 @@ a { color: inherit; }
   height: 42vmax;
   border-radius: 50%;
   filter: blur(90px);
-  opacity: 0.55;
+  opacity: 0.5;
   translate: 0 var(--parallax, 0px);
 }
 
-.blob-indigo { top: -14vmax; left: -10vmax; background: var(--c-indigo); }
-.blob-bottle { top: 30vh; right: -16vmax; background: var(--c-bottle); opacity: 0.6; }
-.blob-brick { bottom: -20vmax; left: 20vw; background: var(--c-brick); opacity: 0.42; }
-.blob-accent { top: 8vh; right: 18vw; width: 18vmax; height: 18vmax; background: var(--c-accent); opacity: 0.22; }
+.blob-steel { top: -14vmax; left: -10vmax; background: var(--c-steel); opacity: 0.6; }
+.blob-plum { top: 28vh; right: -16vmax; background: var(--c-plum); opacity: 0.55; }
+.blob-deep { bottom: -20vmax; left: 18vw; background: var(--c-deep); opacity: 0.55; }
+.blob-soft { top: 6vh; right: 20vw; width: 16vmax; height: 16vmax; background: var(--c-soft); opacity: 0.1; }
 
 /* ---------- Sklo ---------- */
 
@@ -176,7 +175,7 @@ a { color: inherit; }
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-    0 24px 60px -28px rgba(3, 5, 20, 0.75);
+    0 24px 60px -28px rgba(0, 0, 0, 0.85);
 }
 
 /* Okraj: 1px přechod, světlejší tam, kam dopadá světlo. */
@@ -218,25 +217,21 @@ a { color: inherit; }
   .glass { background: var(--glass-fallback); }
 }
 
-/* ---------- Světelný stůl: jediná světlá plocha ---------- */
+/* ---------- Studiové pozadí: tmavá plocha s reflektorem, na které leží oblečení ---------- */
 
-.light-table {
+.backdrop {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--r-panel);
   background:
-    radial-gradient(120% 90% at 50% 20%, rgba(255, 255, 255, 0.95), rgba(236, 236, 241, 0.86) 70%),
-    var(--c-table);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-  color: var(--c-ink);
+    radial-gradient(70% 60% at 50% 36%, #5b606d 0%, #343741 52%, #191a20 100%);
+  color: var(--c-text);
   box-shadow:
-    inset 0 1px 0 #fff,
-    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 30px 90px -30px rgba(255, 255, 255, 0.25),
-    0 40px 80px -40px rgba(0, 0, 0, 0.8);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -40px 80px -40px rgba(0, 0, 0, 0.6),
+    0 40px 90px -40px rgba(0, 0, 0, 0.9);
 }
 
 /* ---------- Tlačítka ---------- */
@@ -267,20 +262,22 @@ a { color: inherit; }
 .btn:active { transform: scale(0.98); transition-duration: var(--d-fast); }
 
 .btn-primary {
-  background: linear-gradient(180deg, var(--c-accent-hi), var(--c-accent));
-  color: var(--c-on-accent);
+  background: linear-gradient(180deg, #ffffff, #dde2ee);
+  color: var(--c-on-light);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -2px 6px rgba(120, 20, 0, 0.25),
-    0 12px 32px -12px rgba(255, 90, 54, 0.75);
+    inset 0 1px 0 #fff,
+    inset 0 -2px 6px rgba(40, 50, 90, 0.18),
+    0 12px 32px -14px rgba(169, 184, 255, 0.55);
 }
 
 .btn-primary:hover {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    inset 0 -2px 6px rgba(120, 20, 0, 0.25),
-    0 16px 40px -12px rgba(255, 90, 54, 0.9);
+    inset 0 1px 0 #fff,
+    inset 0 -2px 6px rgba(40, 50, 90, 0.18),
+    0 16px 40px -12px rgba(169, 184, 255, 0.75);
 }
+
+.btn-primary .ripple { background: rgba(10, 11, 16, 0.18); }
 
 .btn-glass {
   background: var(--glass-2);

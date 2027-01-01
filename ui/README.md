@@ -2,7 +2,7 @@
 
 Uživatelské rozhraní studia: výběr oblečení a barvy, nahrání potisku, jeho umístění v centimetrech, úhel pohledu a vytvoření mockupu. K tomu landing page, která studio představuje.
 
-Vzhled je Liquid Glass (tmavé sklo a jeden světelný stůl). Design brief, paleta, písmo a pravidla pohybu jsou v [DESIGN.md](DESIGN.md).
+Vzhled je Liquid Glass (tmavé sklo a studiové pozadí s reflektorem, na kterém leží oblečení). Design brief, paleta, písmo a pravidla pohybu jsou v [DESIGN.md](DESIGN.md).
 
 Vlastník: pavelkubinec007-cpu
 
@@ -15,9 +15,9 @@ Vlastník: pavelkubinec007-cpu
 | `index.html` | obrazovka studia |
 | `styles.css` | vzhled studia |
 | `app.js` | formulář, schéma rozvržení a stavy |
-| `glass.css` | společné tokeny (barvy, mezery, zaoblení, pohyb), sklo, světelný stůl a tlačítka |
+| `glass.css` | společné tokeny (barvy, mezery, zaoblení, pohyb), sklo, studiové pozadí a tlačítka |
 | `glass.js` | společný pohyb: odlesk za kurzorem, zvlnění po stisku, odhalení při posunu, paralaxa |
-| `garments.js` | obrysy trička a mikiny v cm a kreslení potisku, pro studio i landing page |
+| `garments.js` | kresba trička a mikiny v cm (střih, švy, žebrování, světlo a záhyby) a umístění potisku, pro studio i landing page |
 | `landing/` | landing page (`index.html`, `style.css`, `script.js`) |
 | `request.js` | sestaví požadavek a zkontroluje ho podle `contract/mockup-request.schema.json` |
 | `engine.js` | **jediné místo, kde UI mluví s enginem** |

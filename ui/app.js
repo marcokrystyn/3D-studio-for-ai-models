@@ -1,6 +1,6 @@
 import { createMockup, EngineError } from './engine.js'
 import { buildRequest, checkRequest } from './request.js'
-import { GARMENTS, VIEW, drawGarment, el, placePrint } from './garments.js'
+import { GARMENTS, VIEW, drawGarment, drawPrintFrame, el, placePrint } from './garments.js'
 
 const $ = id => document.getElementById(id)
 
@@ -52,20 +52,22 @@ const drawLayout = () => {
   el('rect', { x: VIEW.x, y: VIEW.y, width: VIEW.w, height: VIEW.h, fill: 'url(#grid)' }, svg)
 
   const side = state.placement === 'back' ? 'back' : 'front'
-  drawGarment(svg, { type: state.garment, color: state.color, side })
+  const garment = drawGarment(svg, { type: state.garment, color: state.color, side })
 
   // Střed zvoleného místa a potisk posunutý podle zadaných cm.
+  // Pořadí: látka, potisk, světlo a záhyby přes obojí, nakonec rámeček pro kontrolu.
   const [ax, ay] = GARMENTS[state.garment].anchors[state.placement]
-  if (state.print) {
+  const box =
+    state.print &&
     placePrint(svg, {
       type: state.garment,
       placement: state.placement,
       href: state.print.url,
       aspect: state.print.aspect,
       ...state.measures[state.placement],
-      frame: true,
     })
-  }
+  garment.shade()
+  if (box) drawPrintFrame(svg, box)
   const cross = el('g', { class: 'anchor' }, svg)
   el('path', { d: `M ${ax - 1.6} ${ay} H ${ax + 1.6} M ${ax} ${ay - 1.6} V ${ay + 1.6}` }, cross)
 
