@@ -1,7 +1,39 @@
 # UI
 
-Uživatelské rozhraní studia. Technologii volí vlastník.
-
-Než bude hotový engine, dá se stavět nad ukázkovými daty v `contract/examples/`.
+Uživatelské rozhraní studia: výběr oblečení a barvy, nahrání potisku, jeho umístění v centimetrech, úhel pohledu a vytvoření mockupu.
 
 Vlastník: pavelkubinec007-cpu
+
+## Technologie
+
+Čisté HTML, CSS a JavaScript (ES moduly). Nic se neinstaluje a nesestavuje.
+
+| Soubor | Co dělá |
+|---|---|
+| `index.html` | obrazovka |
+| `styles.css` | vzhled |
+| `app.js` | formulář, schéma rozvržení a stavy |
+| `request.js` | sestaví požadavek a zkontroluje ho podle `contract/mockup-request.schema.json` |
+| `engine.js` | **jediné místo, kde UI mluví s enginem** |
+
+## Spuštění
+
+UI čte ukázky z `contract/examples/`, proto se spouští přes lokální server z kořene repozitáře:
+
+```
+py -m http.server 8790 --bind 127.0.0.1
+```
+
+Pak otevři <http://127.0.0.1:8790/ui/>.
+
+## Engine
+
+Dokud engine není, `engine.js` ho napodobuje: vrací data z `contract/examples/` a projde stavy `queued`, `running` a `succeeded`.
+Stav `failed` se ukáže s `?demo=chyba` v adrese: <http://127.0.0.1:8790/ui/?demo=chyba>.
+
+Až bude engine hotový, vymění se jen `engine.js`. Funkce `createMockup(request, { onUpdate, signal })` dostane požadavek podle kontraktu, průběžné stavy posílá do `onUpdate` a vrátí konečný výsledek podle `contract/mockup-result.schema.json`.
+
+## Co zatím chybí v kontraktu
+
+- Jak předat enginu nahraný obrázek potisku. UI teď do `imageUrl` dává lokální adresu `blob:`, kterou engine nepřečte.
+- Meze šířky a posunu potisku pro jednotlivá místa. UI zatím používá vlastní meze v `app.js` (`LIMITS`).
