@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MockupResult",
+  "description": "Stav a výsledek, který engine vrací UI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "requestId", "status", "imageUrl", "modelUrl", "error"],
+  "properties": {
+    "contractVersion": { "const": "0.1" },
+    "requestId": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["queued", "running", "succeeded", "failed"] },
+    "imageUrl": { "type": ["string", "null"], "minLength": 1 },
+    "modelUrl": { "type": ["string", "null"], "minLength": 1 },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "enum": ["invalid_request", "print_unreadable", "render_failed"] },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "failed" } } },
+      "then": { "properties": { "error": { "type": "object" } } },
+      "else": { "properties": { "error": { "type": "null" } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "succeeded" } } },
+      "then": {
+        "anyOf": [
+          { "properties": { "imageUrl": { "type": "string" } } },
+          { "properties": { "modelUrl": { "type": "string" } } }
+        ]
+      },
+      "else": { "properties": { "imageUrl": { "type": "null" }, "modelUrl": { "type": "null" } } }
+    }
+  ]
+}

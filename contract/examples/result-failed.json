@@ -1,0 +1,8 @@
+{
+  "contractVersion": "0.1",
+  "requestId": "demo-001",
+  "status": "failed",
+  "imageUrl": null,
+  "modelUrl": null,
+  "error": { "code": "print_unreadable", "message": "Obrázek potisku se nepodařilo načíst. Nahraj ho prosím znovu." }
+}
