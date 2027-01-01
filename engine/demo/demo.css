@@ -1,0 +1,23 @@
+:root { font: 15px/1.45 system-ui, sans-serif; color: #1b1b1b; background: #f3f3f1; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; min-height: 100vh; }
+.stage { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; padding: 24px; background: #dcdcda; }
+.stage img { width: min(100%, calc((100vh - 48px) / 1.15)); }
+.stage progress { position: absolute; bottom: 12px; width: min(320px, 80%); }
+form { padding: 24px; display: flex; flex-direction: column; gap: 14px; background: #fff; }
+h1 { font-size: 18px; margin: 0; }
+label { display: grid; gap: 4px; font-size: 13px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+input, select, textarea, button { font: inherit; width: 100%; padding: 8px; border: 1px solid #c4c4c0; border-radius: 6px; background: #fff; color: inherit; }
+input[type=color] { height: 38px; padding: 3px; }
+button { cursor: pointer; }
+#render { background: #1b1b1b; color: #fff; border-color: #1b1b1b; }
+button:disabled { opacity: .5; cursor: default; }
+p { margin: 0; }
+#note:empty { display: none; }
+.links { display: grid; gap: 8px; }
+@media (max-width: 800px) {
+  main { grid-template-columns: 1fr; }
+  .stage { position: static; height: auto; min-height: 60vh; }
+}
