@@ -2,10 +2,13 @@
 // createMockup() si ponechá stejnou podobu a jen místo ukázek zavolá skutečný engine.
 //
 // Teď je to napodobenina. Vrací data z contract/examples/ a projde stavy
-// queued → running → succeeded. S ?demo=chyba v adrese skončí stavem failed.
+// queued → running → succeeded. S ?demo=error v adrese skončí stavem failed.
 
 const EXAMPLES = new URL('../contract/examples/', import.meta.url)
 const STEP_MS = 1200
+
+/** Výsledky jsou ukázky z kontraktu. Skutečný engine tady vrátí false a UI přestane upozorňovat. */
+export const IS_SAMPLE = true
 
 export class EngineError extends Error {}
 
@@ -32,9 +35,9 @@ const loadExample = async (file, requestId, signal) => {
     response = await fetch(url, { signal, cache: 'no-store' })
   } catch (error) {
     if (signal?.aborted) throw error
-    throw new EngineError('Nepodařilo se spojit s enginem. Zkontroluj, že UI běží přes lokální server.')
+    throw new EngineError("Couldn't reach the rendering engine. Make sure the studio is served from a local server.")
   }
-  if (!response.ok) throw new EngineError(`Engine odpověděl chybou ${response.status}.`)
+  if (!response.ok) throw new EngineError(`The rendering engine returned an error (${response.status}).`)
   const result = await response.json()
   return {
     ...result,
@@ -51,7 +54,7 @@ const loadExample = async (file, requestId, signal) => {
  * chyba vykreslení přijde jako výsledek se stavem failed.
  */
 export const createMockup = async (request, { onUpdate, signal } = {}) => {
-  const shouldFail = new URLSearchParams(location.search).get('demo') === 'chyba'
+  const shouldFail = ['error', 'chyba'].includes(new URLSearchParams(location.search).get('demo'))
   const steps = ['result-queued.json', 'result-running.json', shouldFail ? 'result-failed.json' : 'result-succeeded.json']
 
   let result = null
