@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="860" viewBox="0 0 1000 860">
+  <defs><mask id="m"><rect width="1000" height="860" fill="#fff"/><g fill="#000"><rect y="320" width="1000" height="12"/><rect y="362" width="1000" height="16"/><rect y="408" width="1000" height="20"/><rect y="458" width="1000" height="24"/></g></mask></defs>
+  <circle cx="500" cy="270" r="260" fill="#ff5a36" mask="url(#m)"/>
+  <text x="500" y="735" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="190" fill="#f5f0e4" textLength="820" lengthAdjust="spacingAndGlyphs">STUDIO</text>
+  <text x="500" y="825" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="52" fill="#ff5a36" textLength="820">3D MOCKUP ENGINE</text>
+</svg>
