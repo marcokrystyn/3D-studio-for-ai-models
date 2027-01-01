@@ -260,7 +260,7 @@ export const drawGarment = (parent, { type, color, side = 'front' }) => {
   for (const layer of spec.layers) if (layer.kind === 'body') el('path', { d: layer.d }, clip)
 
   for (const [name, sd] of [['soft', 0.9], ['wide', 2.2], ['huge', 3.6]]) {
-    const filter = el('filter', { id: `${id}-${name}`, x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs)
+    const filter = el('filter', { id: `${id}-${name}`, filterUnits: 'userSpaceOnUse', x: VIEW.x, y: VIEW.y, width: VIEW.w, height: VIEW.h }, defs)
     el('feGaussianBlur', { stdDeviation: sd }, filter)
   }
 
@@ -341,17 +341,13 @@ export const drawGarment = (parent, { type, color, side = 'front' }) => {
     el('rect', { x: VIEW.x, y: VIEW.y, width: VIEW.w, height: VIEW.h, fill: `url(#${id}-light)` }, group)
     el('rect', { x: VIEW.x, y: VIEW.y, width: VIEW.w, height: VIEW.h, fill: `url(#${id}-sides)` }, group)
     el('rect', { x: VIEW.x, y: VIEW.y, width: VIEW.w, height: VIEW.h, filter: `url(#${id}-knit)`, opacity: 0.1, style: 'mix-blend-mode: soft-light' }, group)
-    for (const [d, opacity, width, blur, tint = '#000'] of spec.shadows) {
-      el('path', {
-        d,
-        fill: 'none',
-        stroke: tint,
-        'stroke-opacity': opacity,
-        'stroke-width': width,
-        'stroke-linecap': 'round',
-        filter: `url(#${id}-${blur})`,
-      }, group)
-    }
+    // Jedna skupina na každé rozostření: filtr běží třikrát, ne pro každou čáru zvlášť.
+    const layers = Object.fromEntries(['soft', 'wide', 'huge'].map(name => [name, el('g', { filter: `url(#${id}-${name})` }, group)]))
+    const stroke = (d, opacity, width, blur, tint) =>
+      el('path', { d, fill: 'none', stroke: tint, 'stroke-opacity': opacity, 'stroke-width': width, 'stroke-linecap': 'round' }, layers[blur])
+    for (const [d, opacity, width, blur, tint = '#000'] of spec.shadows) stroke(d, opacity, width, blur, tint)
+    // Kontrové světlo po obrysu: tmavé oblečení se neztratí na tmavém pozadí.
+    for (const layer of spec.layers) if (layer.kind === 'body') stroke(layer.d, 0.14, 0.9, 'soft', '#fff')
     return group
   }
 

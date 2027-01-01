@@ -1,16 +1,17 @@
-import { createMockup, EngineError } from './engine.js'
+import { createMockup, EngineError, IS_SAMPLE } from './engine.js'
 import { buildRequest, checkRequest } from './request.js'
-import { GARMENTS, VIEW, drawGarment, drawPrintFrame, el, placePrint } from './garments.js'
+import { GARMENTS, SVG_NS, VIEW, drawGarment, drawPrintFrame, el, placePrint } from './garments.js'
+import { syncSegments } from './glass.js'
 
 const $ = id => document.getElementById(id)
 
 const COLORS = [
-  { name: 'Černá', hex: '#1a1a1a' },
-  { name: 'Bílá', hex: '#f4f4f2' },
-  { name: 'Šedý melír', hex: '#9a9ca1' },
-  { name: 'Námořní modrá', hex: '#1f2a44' },
-  { name: 'Lahvově zelená', hex: '#264d3a' },
-  { name: 'Cihlová', hex: '#a8432f' },
+  { name: 'Black', hex: '#1a1a1a' },
+  { name: 'White', hex: '#f4f4f2' },
+  { name: 'Heather gray', hex: '#9a9ca1' },
+  { name: 'Navy', hex: '#1f2a44' },
+  { name: 'Bottle green', hex: '#264d3a' },
+  { name: 'Brick', hex: '#a8432f' },
 ]
 
 // Rozumné meze v UI. Kontrakt je zatím neurčuje, proto jsou jen tady.
@@ -22,7 +23,17 @@ const LIMITS = {
 }
 const DEFAULT_WIDTH = { front: 28, back: 30, 'left-sleeve': 8, 'right-sleeve': 8 }
 const ANGLE_FOR = { front: 'front', back: 'back', 'left-sleeve': 'left', 'right-sleeve': 'right' }
-const PLACEMENT_NAME = { front: 'předek', back: 'záda', 'left-sleeve': 'levý rukáv', 'right-sleeve': 'pravý rukáv' }
+
+const GARMENT_LABEL = { tshirt: 'T-shirt', hoodie: 'Hoodie' }
+const PLACEMENT_LABEL = { front: 'Front', back: 'Back', 'left-sleeve': 'Left sleeve', 'right-sleeve': 'Right sleeve' }
+const ANGLE_LABEL = { front: 'Front', back: 'Back', left: 'Left', right: 'Right', 'three-quarter': 'Three-quarter' }
+
+// Texty chyb z enginu podle kódu z kontraktu. Když kód neznáme, použije se text od enginu.
+const ERROR_TEXT = {
+  invalid_request: "The engine couldn't read this request. Check your settings and try again.",
+  print_unreadable: "Your artwork couldn't be read. Please upload it again.",
+  render_failed: 'Rendering failed. Please try again.',
+}
 
 const state = {
   garment: 'tshirt',
@@ -33,12 +44,15 @@ const state = {
   measures: Object.fromEntries(
     Object.entries(DEFAULT_WIDTH).map(([place, width]) => [place, { widthCm: width, offsetXCm: 0, offsetYCm: 0 }]),
   ),
-  print: null, // { url, name, aspect }
+  print: null, // { url, dataUrl, name, aspect }
   run: null, // AbortController běžícího požadavku
   doneKey: null, // nastavení, ze kterého vznikl poslední mockup
 }
 
-/* ---------- Schéma oblečení v centimetrech (obrysy jsou v garments.js) ---------- */
+const side = () => (state.placement === 'back' ? 'back' : 'front')
+const colorName = hex => COLORS.find(c => c.hex === hex)?.name ?? 'Custom'
+
+/* ---------- Schéma oblečení v centimetrech (kresba je v garments.js) ---------- */
 
 const drawLayout = () => {
   const svg = $('layout')
@@ -51,11 +65,9 @@ const drawLayout = () => {
   el('path', { d: 'M 0 0 V 10 M 0 0 H 10', class: 'grid-major' }, grid)
   el('rect', { x: VIEW.x, y: VIEW.y, width: VIEW.w, height: VIEW.h, fill: 'url(#grid)' }, svg)
 
-  const side = state.placement === 'back' ? 'back' : 'front'
-  const garment = drawGarment(svg, { type: state.garment, color: state.color, side })
+  const garment = drawGarment(svg, { type: state.garment, color: state.color, side: side() })
 
-  // Střed zvoleného místa a potisk posunutý podle zadaných cm.
-  // Pořadí: látka, potisk, světlo a záhyby přes obojí, nakonec rámeček pro kontrolu.
+  // Pořadí: látka, potisk, světlo a záhyby přes obojí, nakonec rámeček a střed pro kontrolu.
   const [ax, ay] = GARMENTS[state.garment].anchors[state.placement]
   const box =
     state.print &&
@@ -76,12 +88,68 @@ const drawLayout = () => {
   const sx = VIEW.x + 3
   const sy = VIEW.y + VIEW.h - 4
   el('path', { d: `M ${sx} ${sy - 1} V ${sy} H ${sx + 10} V ${sy - 1}` }, scale)
-  const label = el('text', { x: sx + 11.5, y: sy + 0.6 }, scale)
+  const label = el('text', { x: sx, y: sy - 2.2 }, scale)
   label.textContent = '10 cm'
 
-  $('board-caption').textContent = state.print
-    ? `Schéma, pohled ${side === 'back' ? 'zezadu' : 'zepředu'}. Křížek je střed místa: ${PLACEMENT_NAME[state.placement]}.`
-    : `Schéma, pohled ${side === 'back' ? 'zezadu' : 'zepředu'}. Mřížka po 5 cm.`
+  updateCaption()
+}
+
+// Popisek nad náhledem: u rozvržení strana a mřížka, u mockupu jen upozornění na ukázková data.
+const updateCaption = () => {
+  const caption = $('board-caption')
+  if ($('layout-view').hidden) {
+    caption.hidden = !IS_SAMPLE || $('result-image').hidden
+    const more = Object.assign(document.createElement('span'), { className: 'caption-more', textContent: ". It doesn't reflect your settings yet." })
+    caption.replaceChildren('Sample result', more)
+    return
+  }
+  const view = side() === 'back' ? 'Back view' : 'Front view'
+  caption.hidden = false
+  caption.textContent = state.print
+    ? `${view}. The crosshair marks the center of the ${PLACEMENT_LABEL[state.placement].toLowerCase()}.`
+    : `${view} on a 5 cm grid.`
+}
+
+/** Jen oblečení s potiskem, bez mřížky a značek: pro export a pro siluetu při vykreslování. */
+const drawClean = (svg, href) => {
+  svg.replaceChildren()
+  svg.setAttribute('viewBox', `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`)
+  const garment = drawGarment(svg, { type: state.garment, color: state.color, side: side() })
+  if (state.print) {
+    placePrint(svg, {
+      type: state.garment,
+      placement: state.placement,
+      href,
+      aspect: state.print.aspect,
+      ...state.measures[state.placement],
+    })
+  }
+  garment.shade()
+}
+
+/* ---------- Souhrn nastavení ---------- */
+
+const formatCm = value => (Number.isFinite(value) ? `${Math.round(value * 10) / 10} cm` : '–')
+
+const formatOffset = ({ offsetXCm: x, offsetYCm: y }) => {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return '–'
+  if (x === 0 && y === 0) return 'Centered'
+  const parts = []
+  if (x !== 0) parts.push(`${formatCm(Math.abs(x))} ${x > 0 ? 'right' : 'left'}`)
+  if (y !== 0) parts.push(`${formatCm(Math.abs(y))} ${y > 0 ? 'down' : 'up'}`)
+  return parts.join(', ')
+}
+
+const updateSummary = () => {
+  const m = state.measures[state.placement]
+  $('sum-garment').textContent = GARMENT_LABEL[state.garment]
+  $('sum-color').textContent = colorName(state.color)
+  $('sum-swatch').style.background = state.color
+  $('sum-artwork').textContent = state.print?.name ?? 'None'
+  $('sum-area').textContent = state.print ? PLACEMENT_LABEL[state.placement] : '–'
+  $('sum-size').textContent = state.print ? `${formatCm(m.widthCm)} wide` : '–'
+  $('sum-offset').textContent = state.print ? formatOffset(m) : '–'
+  $('sum-camera').textContent = ANGLE_LABEL[state.angle]
 }
 
 /* ---------- Formulář ---------- */
@@ -104,6 +172,7 @@ const renderSwatches = () => {
 const setColor = (hex, fromCustom = false) => {
   state.color = hex.toLowerCase()
   $('color-value').textContent = state.color
+  $('color-name').textContent = colorName(state.color)
   if (!fromCustom) $('color-custom').value = state.color
   setRadio('color', COLORS.some(c => c.hex === state.color) ? state.color : '')
   changed()
@@ -125,11 +194,23 @@ const showMeasures = () => {
 
 const readNumber = input => (input.value.trim() === '' ? NaN : Number(input.value))
 
+const readAsDataUrl = file =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(file)
+  })
+
+const setHint = (text, isError = false) => {
+  $('print-hint').textContent = text
+  $('print-hint').classList.toggle('is-error', isError)
+}
+
 const setPrint = file => {
   if (!file) return
   if (!file.type.startsWith('image/')) {
-    $('print-hint').textContent = `Soubor ${file.name} není obrázek. Nahraj PNG, JPG, WebP nebo SVG.`
-    $('print-hint').classList.add('is-error')
+    setHint(`${file.name} isn't an image. Upload a PNG, JPG, WebP or SVG.`, true)
     return
   }
   const url = URL.createObjectURL(file)
@@ -137,20 +218,21 @@ const setPrint = file => {
   image.onload = () => {
     if (state.print) URL.revokeObjectURL(state.print.url)
     const aspect = image.naturalWidth && image.naturalHeight ? image.naturalHeight / image.naturalWidth : 1
-    state.print = { url, name: file.name, aspect }
+    const print = { url, dataUrl: null, name: file.name, aspect }
+    state.print = print
+    // Kopie obrázku jako data URL pro export rozvržení do PNG.
+    readAsDataUrl(file).then(dataUrl => (print.dataUrl = dataUrl), () => {})
     $('print-preview').src = url
     $('print-name').textContent = file.name
     $('drop-empty').hidden = true
     $('drop-full').hidden = false
-    $('print-hint').textContent = 'Umístění a velikost nastavíš v dalším kroku.'
-    $('print-hint').classList.remove('is-error')
+    setHint('Set the position and size in the next step.')
     $('placement-step').disabled = false
     changed()
   }
   image.onerror = () => {
     URL.revokeObjectURL(url)
-    $('print-hint').textContent = `Obrázek ${file.name} se nepodařilo načíst. Zkus jiný soubor.`
-    $('print-hint').classList.add('is-error')
+    setHint(`${file.name} couldn't be loaded. Try another file.`, true)
   }
   image.src = url
 }
@@ -161,8 +243,7 @@ const removePrint = () => {
   $('print-file').value = ''
   $('drop-empty').hidden = false
   $('drop-full').hidden = true
-  $('print-hint').textContent = 'Bez potisku vznikne mockup čistého oblečení.'
-  $('print-hint').classList.remove('is-error')
+  setHint("No artwork? You'll get a mockup of the blank garment.")
   $('placement-step').disabled = true
   changed()
 }
@@ -174,10 +255,10 @@ const formErrors = () => {
   const m = state.measures[state.placement]
   const { width, offset } = LIMITS[state.placement]
   if (!Number.isFinite(m.widthCm) || m.widthCm < width[0] || m.widthCm > width[1]) {
-    errors.push(`Šířka potisku musí být od ${width[0]} do ${width[1]} cm.`)
+    errors.push(`Width must be between ${width[0]} and ${width[1]} cm.`)
   }
-  for (const [key, name] of [['offsetXCm', 'Posun doprava'], ['offsetYCm', 'Posun dolů']]) {
-    if (!Number.isFinite(m[key]) || Math.abs(m[key]) > offset) errors.push(`${name} musí být od −${offset} do ${offset} cm.`)
+  for (const [key, name] of [['offsetXCm', 'Offset right'], ['offsetYCm', 'Offset down']]) {
+    if (!Number.isFinite(m[key]) || Math.abs(m[key]) > offset) errors.push(`${name} must be between −${offset} and ${offset} cm.`)
   }
   return errors
 }
@@ -202,15 +283,21 @@ const showErrors = errors => {
   list.hidden = errors.length === 0
 }
 
-// Po každé změně nastavení: překreslit schéma a dát vědět, jestli mockup ještě sedí.
+// Po každé změně nastavení: překreslit schéma, souhrn a dát vědět, jestli mockup ještě sedí.
 const changed = () => {
   drawLayout()
+  const layout = $('layout')
+  layout.classList.remove('is-updating')
+  void layout.getBoundingClientRect()
+  layout.classList.add('is-updating')
+  updateSummary()
+  syncSegments()
   if (!$('form-errors').hidden) showErrors(formErrors())
   if (state.doneKey && $('status').dataset.state === 'done') {
     $('status-detail').textContent =
       state.doneKey === settingsKey()
-        ? 'Stáhni ho, nebo změň nastavení a vytvoř nový.'
-        : 'Nastavení se od vytvoření změnilo. Nový mockup vytvoříš tlačítkem Vytvořit mockup.'
+        ? 'Download it, or change the settings and create another.'
+        : 'Your settings changed since this mockup was created. Select Create mockup to render a new one.'
   }
 }
 
@@ -218,20 +305,38 @@ const changed = () => {
 
 const showTab = name => {
   const isLayout = name === 'layout'
-  $('tab-layout').setAttribute('aria-selected', String(isLayout))
-  $('tab-result').setAttribute('aria-selected', String(!isLayout))
+  for (const [id, selected] of [['tab-layout', isLayout], ['tab-result', !isLayout]]) {
+    $(id).setAttribute('aria-selected', String(selected))
+    $(id).tabIndex = selected ? 0 : -1
+  }
   $('layout-view').hidden = !isLayout
   $('result-view').hidden = isLayout
-  // Popisek patří ke schématu, u mockupu by mátl.
-  $('board-caption').hidden = !isLayout
+  updateCaption()
+  syncSegments()
 }
 
 const STATUS = {
-  idle: ['Čeká na zadání', 'Mockup vznikne po kliknutí na Vytvořit mockup.'],
-  queued: ['Ve frontě', 'Engine převzal požadavek a brzy začne.'],
-  running: ['Vytvářím mockup', 'Skládám oblečení, potisk a světlo. Chvíli to potrvá.'],
-  done: ['Mockup je hotový', 'Stáhni ho, nebo změň nastavení a vytvoř nový.'],
-  error: ['Mockup se nepodařilo vytvořit', ''],
+  idle: ['Ready', 'Your mockup appears here after you select Create mockup.'],
+  queued: ['Queued', 'The engine has your request and will start shortly.'],
+  running: ['Rendering', 'Composing the garment, artwork and lighting. This takes a moment.'],
+  done: ['Mockup ready', 'Download it, or change the settings and create another.'],
+  error: ["Couldn't create the mockup", ''],
+}
+
+const setMockupExport = (href, filename) => {
+  const link = $('export-mockup')
+  if (href) {
+    link.href = href
+    link.download = filename
+    link.removeAttribute('aria-disabled')
+    link.removeAttribute('tabindex')
+    $('export-hint').textContent = 'Your mockup is ready to download.'
+  } else {
+    link.removeAttribute('href')
+    link.setAttribute('aria-disabled', 'true')
+    link.tabIndex = -1
+    $('export-hint').textContent = "The mockup image becomes available once it's rendered."
+  }
 }
 
 const setStatus = (kind, detail) => {
@@ -241,10 +346,14 @@ const setStatus = (kind, detail) => {
   $('status-title').textContent = title
   $('status-detail').textContent = detail ?? text
   const isWorking = kind === 'queued' || kind === 'running'
-  $('create').disabled = isWorking
-  $('create').textContent = isWorking ? 'Vytvářím…' : 'Vytvořit mockup'
+  const create = $('create')
+  create.disabled = isWorking
+  create.classList.toggle('is-busy', isWorking)
+  create.setAttribute('aria-busy', String(isWorking))
+  $('create-label').textContent = isWorking ? 'Creating…' : 'Create mockup'
   $('retry').hidden = kind !== 'error'
   $('download').hidden = kind !== 'done'
+  if (kind !== 'done') setMockupExport(null)
 }
 
 const extension = url => {
@@ -254,17 +363,22 @@ const extension = url => {
 
 const showResult = result => {
   if (result.status === 'queued' || result.status === 'running') return setStatus(result.status)
-  if (result.status === 'failed') return setStatus('error', result.error?.message ?? 'Engine nevrátil důvod chyby.')
+  if (result.status === 'failed') {
+    return setStatus('error', ERROR_TEXT[result.error?.code] ?? result.error?.message ?? "The engine didn't say what went wrong.")
+  }
   // succeeded: UI chce jen obrázek, takže imageUrl musí být vyplněné.
-  if (!result.imageUrl) return setStatus('error', 'Engine nevrátil obrázek mockupu.')
+  if (!result.imageUrl) return setStatus('error', "The engine didn't return a mockup image.")
   const image = $('result-image')
   image.src = result.imageUrl
   image.hidden = false
   $('result-empty').hidden = true
+  updateCaption()
+  const filename = `mockup-${result.requestId}.${extension(result.imageUrl)}`
   const link = $('download')
   link.href = result.imageUrl
-  link.download = `mockup-${result.requestId}.${extension(result.imageUrl)}`
+  link.download = filename
   setStatus('done')
+  setMockupExport(result.imageUrl, filename)
 }
 
 const create = async () => {
@@ -275,10 +389,10 @@ const create = async () => {
   const request = currentRequest()
   const problems = checkRequest(request)
   if (problems.length) {
-    showErrors(problems.map(text => `Požadavek neodpovídá kontraktu: ${text}`))
+    showErrors(problems.map(text => `The request doesn't match the contract: ${text}.`))
     return
   }
-  console.info('Požadavek pro engine', request)
+  console.info('Engine request', request)
 
   state.run?.abort()
   const run = new AbortController()
@@ -289,8 +403,11 @@ const create = async () => {
   $('result-image').hidden = true
   $('result-image').removeAttribute('src')
   $('result-empty').hidden = false
+  drawClean($('ghost'), state.print?.url)
   showTab('result')
   setStatus('queued')
+  // Když je náhled mimo obrazovku, posuneme se k němu, aby byl průběh vidět.
+  document.querySelector('.canvas').scrollIntoView({ block: 'nearest' })
   try {
     const result = await createMockup(request, {
       signal: run.signal,
@@ -301,10 +418,65 @@ const create = async () => {
     if (state.run === run && result?.status === 'succeeded') state.doneKey = key
   } catch (error) {
     if (run.signal.aborted) return
-    setStatus('error', error instanceof EngineError ? error.message : 'Něco se nepovedlo. Zkus to prosím znovu.')
+    setStatus('error', error instanceof EngineError ? error.message : 'Something went wrong. Please try again.')
     if (!(error instanceof EngineError)) console.error(error)
   } finally {
     if (state.run === run) state.run = null
+  }
+}
+
+/* ---------- Export rozvržení do PNG (bez mřížky a pomocných značek) ---------- */
+
+const EXPORT_SIZE = 2048
+
+const loadImage = src =>
+  new Promise((resolve, reject) => {
+    const image = new Image()
+    image.onload = () => resolve(image)
+    image.onerror = reject
+    image.src = src
+  })
+
+const exportLayout = async () => {
+  const button = $('export-layout')
+  const hint = $('export-hint')
+  if (state.print && !state.print.dataUrl) {
+    hint.textContent = 'Your artwork is still loading. Try again in a moment.'
+    return
+  }
+  button.disabled = true
+  hint.textContent = 'Preparing your PNG…'
+  try {
+    const svg = document.createElementNS(SVG_NS, 'svg')
+    svg.setAttribute('xmlns', SVG_NS)
+    svg.setAttribute('width', EXPORT_SIZE)
+    svg.setAttribute('height', EXPORT_SIZE)
+    // Obrázek vložený jako data URL, jinak by ho prohlížeč v exportu nevykreslil.
+    drawClean(svg, state.print?.dataUrl)
+
+    const markup = new XMLSerializer().serializeToString(svg)
+    const svgUrl = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }))
+    const image = await loadImage(svgUrl)
+    URL.revokeObjectURL(svgUrl)
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = EXPORT_SIZE
+    canvas.getContext('2d').drawImage(image, 0, 0, EXPORT_SIZE, EXPORT_SIZE)
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+    if (!blob) throw new Error('PNG export failed')
+
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = `layout-${state.garment}-${side()}-${state.color.slice(1)}.png`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000)
+    hint.textContent = 'Layout exported as PNG.'
+  } catch (error) {
+    console.error(error)
+    hint.textContent = "Couldn't export the layout. Please try again."
+  } finally {
+    button.disabled = false
   }
 }
 
@@ -363,14 +535,29 @@ const init = () => {
 
   $('tab-layout').addEventListener('click', () => showTab('layout'))
   $('tab-result').addEventListener('click', () => showTab('result'))
+  // Záložky jdou přepínat i šipkami (vzor ARIA tabs).
+  $('tab-layout').parentElement.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    const next = $('tab-layout').getAttribute('aria-selected') === 'true' ? 'result' : 'layout'
+    showTab(next)
+    $(next === 'layout' ? 'tab-layout' : 'tab-result').focus()
+  })
+
   $('form').addEventListener('submit', event => {
     event.preventDefault()
     create()
   })
   $('retry').addEventListener('click', create)
+  $('export-layout').addEventListener('click', exportLayout)
+  $('export-mockup').addEventListener('click', event => {
+    if ($('export-mockup').getAttribute('aria-disabled') === 'true') event.preventDefault()
+  })
 
+  $('sample-note').hidden = !IS_SAMPLE
   setStatus('idle')
   drawLayout()
+  updateSummary()
 }
 
 init()

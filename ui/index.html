@@ -1,161 +1,234 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>3D studio: mockup oblečení</title>
-  <meta name="theme-color" content="#07080b">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mockup studio | 3D Studio</title>
+  <meta name="description" content="Create apparel mockups: choose a garment and color, upload your artwork, place it to the centimeter and download the result.">
+  <meta name="theme-color" content="#050506">
+  <!-- Musí být přímo v hlavičce: prohlížeč o přechodu rozhoduje dřív, než načte glass.css. -->
+  <style>@view-transition { navigation: auto; }</style>
+  <script>
+    // Přechod je jen ozdoba: když ho prohlížeč přeskočí (karta na pozadí, pomalé načtení), nesmí to být chyba.
+    for (const type of ['pageswap', 'pagereveal']) {
+      addEventListener(type, event => {
+        const transition = event.viewTransition
+        if (!transition) return
+        transition.ready.then(() => { window.pageTransition = 'played' }, () => { window.pageTransition = 'skipped' })
+        transition.finished.catch(() => {})
+      })
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&display=swap">
   <link rel="stylesheet" href="glass.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="glass.js"></script>
   <script type="module" src="app.js"></script>
 </head>
-<body>
-  <a class="skip-link" href="#form">Přeskočit na nastavení</a>
+<body class="app">
+  <a class="skip-link" href="#form">Skip to settings</a>
 
   <div class="ambient" aria-hidden="true">
-    <span class="blob blob-steel"></span>
-    <span class="blob blob-plum"></span>
-    <span class="blob blob-deep"></span>
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+    <span class="blob blob-c"></span>
   </div>
 
-  <header class="top">
-    <a class="wordmark" href="landing/" aria-label="3D studio, o studiu">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
-      <span>3D studio</span>
+  <header class="appbar">
+    <a class="wordmark" href="landing/" aria-label="3D Studio home">
+      <span class="wordmark-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>
+      <span>3D Studio</span>
     </a>
-    <div class="top-title">
-      <h1>Mockup oblečení</h1>
-      <p class="top-note">Nastav oblečení a potisk, zkontroluj rozvržení a vytvoř mockup.</p>
-    </div>
-    <a class="top-link" href="landing/">O studiu</a>
+    <span class="appbar-divider" aria-hidden="true"></span>
+    <h1 class="appbar-title">Mockup studio</h1>
+    <a class="btn btn-ghost appbar-home" href="landing/">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+      <span>Home</span>
+    </a>
   </header>
 
-  <main class="studio">
-    <form id="form" class="controls glass glass-panel" novalidate>
-      <fieldset class="step">
-        <legend><span class="step-no">1</span>Oblečení</legend>
-        <div class="tiles" role="radiogroup" aria-label="Typ oblečení">
-          <label class="tile">
-            <input type="radio" name="garment" value="tshirt" checked>
-            <span>Tričko</span>
-          </label>
-          <label class="tile">
-            <input type="radio" name="garment" value="hoodie">
-            <span>Mikina</span>
-          </label>
-        </div>
+  <main class="workspace">
+    <form id="form" class="panel glass" novalidate aria-label="Mockup settings">
+      <div class="panel-scroll">
+        <section class="section" aria-labelledby="sec-garment">
+          <header class="section-head"><span class="section-no" aria-hidden="true">1</span><h2 id="sec-garment">Garment</h2></header>
+          <div class="seg seg-grid" data-seg role="radiogroup" aria-label="Garment type" style="--cols: 2">
+            <label><input type="radio" name="garment" value="tshirt" checked><span class="seg-option">T-shirt</span></label>
+            <label><input type="radio" name="garment" value="hoodie"><span class="seg-option">Hoodie</span></label>
+          </div>
 
-        <p class="field-label" id="color-label">Barva</p>
-        <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="color-label"></div>
-        <label class="custom-color">
-          <input type="color" id="color-custom" value="#1a1a1a">
-          <span>Vlastní barva <output id="color-value">#1a1a1a</output></span>
-        </label>
-      </fieldset>
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label" id="color-label">Color</span>
+              <span class="field-value" id="color-name">Black</span>
+            </div>
+            <div class="swatches" id="swatches" role="radiogroup" aria-labelledby="color-label"></div>
+            <label class="custom-color">
+              <input type="color" id="color-custom" value="#1a1a1a">
+              <span>Custom color</span>
+              <output id="color-value">#1a1a1a</output>
+            </label>
+          </div>
+        </section>
 
-      <fieldset class="step">
-        <legend><span class="step-no">2</span>Potisk</legend>
-        <div class="drop" id="drop">
-          <input type="file" id="print-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="visually-hidden">
-          <label for="print-file" class="drop-empty" id="drop-empty">
-            <strong>Nahraj obrázek potisku</strong>
-            <span>Přetáhni ho sem, nebo klikni a vyber soubor. PNG, JPG, WebP nebo SVG.</span>
-          </label>
-          <div class="drop-full" id="drop-full" hidden>
-            <img id="print-preview" alt="Náhled potisku">
-            <div class="drop-meta">
-              <span id="print-name"></span>
-              <div class="drop-actions">
-                <label for="print-file" class="link-button">Vyměnit</label>
-                <button type="button" class="link-button" id="print-remove">Odebrat</button>
+        <section class="section" aria-labelledby="sec-artwork">
+          <header class="section-head"><span class="section-no" aria-hidden="true">2</span><h2 id="sec-artwork">Artwork</h2></header>
+          <div class="drop" id="drop">
+            <input type="file" id="print-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="visually-hidden">
+            <label for="print-file" class="drop-empty" id="drop-empty">
+              <span class="drop-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></span>
+              <strong>Upload artwork</strong>
+              <span>Drag an image here or click to browse.<br>PNG, JPG, WebP or SVG.</span>
+            </label>
+            <div class="drop-full" id="drop-full" hidden>
+              <img id="print-preview" alt="Artwork preview">
+              <div class="drop-meta">
+                <span id="print-name"></span>
+                <div class="drop-actions">
+                  <label for="print-file" class="btn btn-ghost btn-xs">Replace</label>
+                  <button type="button" class="btn btn-ghost btn-xs" id="print-remove">Remove</button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        <p class="hint" id="print-hint">Bez potisku vznikne mockup čistého oblečení.</p>
-      </fieldset>
+          <p class="hint" id="print-hint">No artwork? You'll get a mockup of the blank garment.</p>
+        </section>
 
-      <fieldset class="step" id="placement-step">
-        <legend><span class="step-no">3</span>Umístění potisku</legend>
-        <div class="segmented" role="radiogroup" aria-label="Místo potisku">
-          <label><input type="radio" name="placement" value="front" checked><span>Předek</span></label>
-          <label><input type="radio" name="placement" value="back"><span>Záda</span></label>
-          <label><input type="radio" name="placement" value="left-sleeve"><span>Levý rukáv</span></label>
-          <label><input type="radio" name="placement" value="right-sleeve"><span>Pravý rukáv</span></label>
-        </div>
+        <fieldset class="section" id="placement-step">
+          <legend class="section-head"><span class="section-no" aria-hidden="true">3</span><span class="section-title">Placement</span></legend>
+          <div class="seg seg-grid" data-seg role="radiogroup" aria-label="Print area" style="--cols: 2">
+            <label><input type="radio" name="placement" value="front" checked><span class="seg-option">Front</span></label>
+            <label><input type="radio" name="placement" value="back"><span class="seg-option">Back</span></label>
+            <label><input type="radio" name="placement" value="left-sleeve"><span class="seg-option">Left sleeve</span></label>
+            <label><input type="radio" name="placement" value="right-sleeve"><span class="seg-option">Right sleeve</span></label>
+          </div>
 
-        <div class="measures">
-          <label class="measure">
-            <span>Šířka</span>
-            <span class="unit-input"><input type="number" id="width" step="0.5" min="1" inputmode="decimal"><span>cm</span></span>
-          </label>
-          <label class="measure">
-            <span>Posun doprava</span>
-            <span class="unit-input"><input type="number" id="offset-x" step="0.5" inputmode="decimal"><span>cm</span></span>
-          </label>
-          <label class="measure">
-            <span>Posun dolů</span>
-            <span class="unit-input"><input type="number" id="offset-y" step="0.5" inputmode="decimal"><span>cm</span></span>
-          </label>
-        </div>
-        <p class="hint" id="measure-hint">Posun se měří od středu zvoleného místa, při pohledu na tu stranu oblečení. Záporné číslo posune potisk doleva nebo nahoru.</p>
-      </fieldset>
+          <div class="measures">
+            <label class="measure">
+              <span>Width</span>
+              <span class="unit-input"><input type="number" id="width" step="0.5" min="1" inputmode="decimal"><span>cm</span></span>
+            </label>
+            <label class="measure">
+              <span>Offset right</span>
+              <span class="unit-input"><input type="number" id="offset-x" step="0.5" inputmode="decimal"><span>cm</span></span>
+            </label>
+            <label class="measure">
+              <span>Offset down</span>
+              <span class="unit-input"><input type="number" id="offset-y" step="0.5" inputmode="decimal"><span>cm</span></span>
+            </label>
+          </div>
+          <p class="hint" id="measure-hint">Offsets start at the center of the print area, as seen facing that side. Negative values move the artwork left or up.</p>
+        </fieldset>
 
-      <fieldset class="step">
-        <legend><span class="step-no">4</span>Úhel pohledu</legend>
-        <div class="segmented segmented-wrap" role="radiogroup" aria-label="Úhel pohledu">
-          <label><input type="radio" name="angle" value="front" checked><span>Zepředu</span></label>
-          <label><input type="radio" name="angle" value="back"><span>Zezadu</span></label>
-          <label><input type="radio" name="angle" value="left"><span>Zleva</span></label>
-          <label><input type="radio" name="angle" value="right"><span>Zprava</span></label>
-          <label><input type="radio" name="angle" value="three-quarter"><span>Ze tří čtvrtin</span></label>
-        </div>
-      </fieldset>
+        <section class="section" aria-labelledby="sec-camera">
+          <header class="section-head"><span class="section-no" aria-hidden="true">4</span><h2 id="sec-camera">Camera</h2></header>
+          <div class="seg seg-grid" data-seg role="radiogroup" aria-label="Camera angle" style="--cols: 3">
+            <label><input type="radio" name="angle" value="front" checked><span class="seg-option">Front</span></label>
+            <label><input type="radio" name="angle" value="back"><span class="seg-option">Back</span></label>
+            <label><input type="radio" name="angle" value="three-quarter"><span class="seg-option">¾ view</span></label>
+            <label><input type="radio" name="angle" value="left"><span class="seg-option">Left</span></label>
+            <label><input type="radio" name="angle" value="right"><span class="seg-option">Right</span></label>
+          </div>
+        </section>
+      </div>
 
-      <div class="submit">
+      <div class="panel-footer">
         <ul class="form-errors" id="form-errors" role="alert" hidden></ul>
-        <button type="submit" class="btn btn-primary" id="create">Vytvořit mockup</button>
+        <button type="submit" class="btn btn-primary btn-lg" id="create">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg>
+          <span id="create-label">Create mockup</span>
+        </button>
       </div>
     </form>
 
-    <section class="board" aria-label="Náhled">
-      <div class="board-head">
-        <div class="view-switch glass" role="tablist" aria-label="Co zobrazit">
-          <button type="button" role="tab" id="tab-layout" aria-selected="true" aria-controls="layout-view">Rozvržení</button>
-          <button type="button" role="tab" id="tab-result" aria-selected="false" aria-controls="result-view">Mockup</button>
-        </div>
-        <p class="board-caption" id="board-caption"></p>
-      </div>
-
+    <section class="canvas" aria-label="Preview">
       <div class="stage backdrop" id="stage" data-state="idle">
+        <div class="stage-top">
+          <div class="seg" data-seg role="tablist" aria-label="View">
+            <button type="button" role="tab" id="tab-layout" aria-selected="true" aria-controls="layout-view">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg>
+              Layout
+            </button>
+            <button type="button" role="tab" id="tab-result" aria-selected="false" aria-controls="result-view" tabindex="-1">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+              Mockup
+            </button>
+          </div>
+          <p class="stage-caption" id="board-caption"></p>
+        </div>
+
         <div class="stage-view" id="layout-view" role="tabpanel" aria-labelledby="tab-layout">
-          <svg id="layout" class="layout" role="img" aria-label="Schéma rozvržení potisku"></svg>
+          <svg id="layout" class="layout" role="img" aria-label="Print layout diagram"></svg>
         </div>
         <div class="stage-view" id="result-view" role="tabpanel" aria-labelledby="tab-result" hidden>
           <div class="result-empty" id="result-empty">
-            <p>Zatím tu není žádný mockup.</p>
-            <p>Nastav oblečení a potisk a klikni na Vytvořit mockup.</p>
+            <span class="result-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg></span>
+            <p class="result-title">No mockup yet</p>
+            <p>Set up your garment and artwork, then select Create mockup.</p>
           </div>
-          <img id="result-image" class="result-image" alt="Vytvořený mockup" hidden>
+          <img id="result-image" class="result-image" alt="Rendered mockup" hidden>
+          <svg id="ghost" class="ghost" aria-hidden="true"></svg>
           <div class="scan" aria-hidden="true"></div>
         </div>
-      </div>
 
-      <div class="status glass" id="status" data-state="idle" aria-live="polite">
-        <div class="status-text">
-          <strong id="status-title">Čeká na zadání</strong>
-          <span id="status-detail">Mockup vznikne po kliknutí na Vytvořit mockup.</span>
-        </div>
-        <div class="status-actions">
-          <a class="btn btn-primary" id="download" download hidden>Stáhnout mockup</a>
-          <button type="button" class="btn btn-glass" id="retry" hidden>Zkusit znovu</button>
+        <div class="status glass" id="status" data-state="idle" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div class="status-text">
+            <strong id="status-title">Ready</strong>
+            <span id="status-detail">Your mockup appears here after you select Create mockup.</span>
+          </div>
+          <div class="status-actions">
+            <a class="btn btn-primary btn-sm" id="download" download hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              Download
+            </a>
+            <button type="button" class="btn btn-glass btn-sm" id="retry" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></svg>
+              Try again
+            </button>
+          </div>
+          <span class="status-progress" aria-hidden="true"></span>
         </div>
       </div>
     </section>
+
+    <aside class="inspector" aria-label="Summary and export">
+      <section class="card glass" aria-labelledby="summary-title">
+        <h2 class="card-title" id="summary-title">Summary</h2>
+        <dl class="summary">
+          <div><dt>Garment</dt><dd id="sum-garment">T-shirt</dd></div>
+          <div><dt>Color</dt><dd><span class="sum-swatch" id="sum-swatch" aria-hidden="true"></span><span id="sum-color">Black</span></dd></div>
+          <div><dt>Artwork</dt><dd id="sum-artwork">None</dd></div>
+          <div><dt>Print area</dt><dd id="sum-area">–</dd></div>
+          <div><dt>Size</dt><dd id="sum-size">–</dd></div>
+          <div><dt>Offset</dt><dd id="sum-offset">–</dd></div>
+          <div><dt>Camera</dt><dd id="sum-camera">Front</dd></div>
+          <div><dt>Output</dt><dd>Image</dd></div>
+        </dl>
+      </section>
+
+      <section class="card glass" aria-labelledby="export-title">
+        <h2 class="card-title" id="export-title">Export</h2>
+        <div class="export-row">
+          <span class="export-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg></span>
+          <span class="export-text"><strong>Mockup image</strong><span>Rendered by the engine</span></span>
+          <a class="btn btn-glass btn-sm" id="export-mockup" download aria-disabled="true" tabindex="-1">Download</a>
+        </div>
+        <div class="export-row">
+          <span class="export-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/></svg></span>
+          <span class="export-text"><strong>Layout preview</strong><span>PNG, 2048 px, transparent</span></span>
+          <button type="button" class="btn btn-glass btn-sm" id="export-layout">Export</button>
+        </div>
+        <p class="hint" id="export-hint" aria-live="polite">The mockup image becomes available once it's rendered.</p>
+      </section>
+
+      <section class="card card-note" id="sample-note" aria-label="Preview mode">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <p>Preview mode: the rendering engine isn't connected yet, so mockups come from sample results.</p>
+      </section>
+    </aside>
   </main>
 </body>
 </html>

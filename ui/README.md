@@ -2,7 +2,7 @@
 
 Uživatelské rozhraní studia: výběr oblečení a barvy, nahrání potisku, jeho umístění v centimetrech, úhel pohledu a vytvoření mockupu. K tomu landing page, která studio představuje.
 
-Vzhled je Liquid Glass (tmavé sklo a studiové pozadí s reflektorem, na kterém leží oblečení). Design brief, paleta, písmo a pravidla pohybu jsou v [DESIGN.md](DESIGN.md).
+Rozhraní je anglicky. Vzhled je Liquid Glass (tmavé sklo a studiové pozadí s reflektorem, na kterém leží oblečení). Design brief, paleta, písmo a pravidla pohybu jsou v [DESIGN.md](DESIGN.md).
 
 Vlastník: pavelkubinec007-cpu
 
@@ -14,9 +14,9 @@ Vlastník: pavelkubinec007-cpu
 |---|---|
 | `index.html` | obrazovka studia |
 | `styles.css` | vzhled studia |
-| `app.js` | formulář, schéma rozvržení a stavy |
+| `app.js` | formulář, schéma rozvržení, souhrn, stavy a export rozvržení do PNG |
 | `glass.css` | společné tokeny (barvy, mezery, zaoblení, pohyb), sklo, studiové pozadí a tlačítka |
-| `glass.js` | společný pohyb: odlesk za kurzorem, zvlnění po stisku, odhalení při posunu, paralaxa |
+| `glass.js` | společný pohyb: odlesk za kurzorem, zvlnění po stisku, indikátory přepínačů, odhalení při posunu, paralaxa |
 | `garments.js` | kresba trička a mikiny v cm (střih, švy, žebrování, světlo a záhyby) a umístění potisku, pro studio i landing page |
 | `landing/` | landing page (`index.html`, `style.css`, `script.js`) |
 | `request.js` | sestaví požadavek a zkontroluje ho podle `contract/mockup-request.schema.json` |
@@ -32,12 +32,14 @@ py -m http.server 8790 --bind 127.0.0.1
 
 Pak otevři studio na <http://127.0.0.1:8790/ui/> a landing page na <http://127.0.0.1:8790/ui/landing/>.
 
-Písmo Archivo se načítá z Google Fonts. Bez internetu se použije Bahnschrift nebo systémové písmo.
+Písmo Geist se načítá z Google Fonts. Bez internetu se použije systémové písmo.
 
 ## Engine
 
 Dokud engine není, `engine.js` ho napodobuje: vrací data z `contract/examples/` a projde stavy `queued`, `running` a `succeeded`.
-Stav `failed` se ukáže s `?demo=chyba` v adrese: <http://127.0.0.1:8790/ui/?demo=chyba>.
+Stav `failed` se ukáže s `?demo=error` v adrese: <http://127.0.0.1:8790/ui/?demo=error>.
+
+Dokud je v `engine.js` `IS_SAMPLE = true`, studio u výsledku upozorňuje, že jde o ukázku. Se skutečným enginem ji přepni na `false`.
 
 Až bude engine hotový, vymění se jen `engine.js`. Funkce `createMockup(request, { onUpdate, signal })` dostane požadavek podle kontraktu, průběžné stavy posílá do `onUpdate` a vrátí konečný výsledek podle `contract/mockup-result.schema.json`.
 
