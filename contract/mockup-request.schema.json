@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MockupRequest",
+  "description": "Požadavek, který UI posílá enginu.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "requestId", "garment", "camera", "outputs"],
+  "properties": {
+    "contractVersion": { "const": "0.1" },
+    "requestId": { "type": "string", "minLength": 1 },
+    "garment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "color"],
+      "properties": {
+        "type": { "enum": ["tshirt", "hoodie"] },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      }
+    },
+    "prints": {
+      "description": "Potisky. Prázdné nebo vynechané znamená oblečení bez potisku.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["imageUrl", "placement", "widthCm"],
+        "properties": {
+          "imageUrl": { "type": "string", "minLength": 1 },
+          "placement": { "enum": ["front", "back", "left-sleeve", "right-sleeve"] },
+          "widthCm": { "type": "number", "exclusiveMinimum": 0 },
+          "offsetXCm": { "type": "number", "default": 0 },
+          "offsetYCm": { "type": "number", "default": 0 }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["angle"],
+      "properties": {
+        "angle": { "enum": ["front", "back", "left", "right", "three-quarter"] }
+      }
+    },
+    "outputs": {
+      "description": "image = obrázek, model = 3D model ve formátu GLB.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["image", "model"] }
+    }
+  }
+}

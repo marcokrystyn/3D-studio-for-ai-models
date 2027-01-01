@@ -1,0 +1,10 @@
+{
+  "contractVersion": "0.1",
+  "requestId": "demo-001",
+  "garment": { "type": "tshirt", "color": "#1a1a1a" },
+  "prints": [
+    { "imageUrl": "print.svg", "placement": "front", "widthCm": 28, "offsetXCm": 0, "offsetYCm": -4 }
+  ],
+  "camera": { "angle": "front" },
+  "outputs": ["image"]
+}
