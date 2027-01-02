@@ -23,5 +23,12 @@ Platí pro landing page (`ui/landing/`) i studio (`ui/index.html`). Společné t
     - **Vlastní potisk:** obrázek zůstává v kartě prohlížeče, nikam se neodesílá. Vysoké obrázky mají menší největší šířku, aby se vešly mezi límec a lem.
     - **Dlaždice:** každá ukazuje to, o čem mluví, skutečnou kresbou, ne ikonou.
     - **Mobil:** všechno, co mění náhled, se s ním vejde na jednu obrazovku.
-11. **Rozložení studia:** od 1280 px tři sloupce (nastavení, náhled, souhrn a export), pod tím dva. Do 860 px jeden sloupec: náhled zůstává přichycený nahoře a tlačítko Create mockup dole.
-12. **Přístupnost:** kontrast textu aspoň AA i na skle nad světly v pozadí, viditelný fokus, ovládání klávesnicí včetně záložek šipkami, popisky pro čtečky.
+11. **3D modely** (`ui/models/`, obrazovka aplikace Apparel Studio) mají barvy landing page, ale klid nástroje:
+    - **Hlavní prvek** je model na tiskové podložce 220 × 220 mm s kótami. Mřížka po 10 mm ukazuje skutečnou velikost, panely leží po stranách.
+    - **Písková** značí vybranou volbu, průběh a fokus. Plné světlé tlačítko má v panelu jen hlavní akce.
+    - **Výkon:** náhled se kreslí jen při změně a pozadí se nehýbe, aby výpočtu zbyl celý počítač.
+    - **Dlouhá práce** je vidět vždy: na scéně fáze a čas, na ostatních obrazovkách v horní liště.
+    - **Písmo** Geist je v `ui/fonts/`, aplikace nic nenačítá z internetu.
+    - **Do 1000 px** je scéna nahoře a panely pod ní.
+12. **Rozložení studia:** od 1280 px tři sloupce (nastavení, náhled, souhrn a export), pod tím dva. Do 860 px jeden sloupec: náhled zůstává přichycený nahoře a tlačítko Create mockup dole.
+13. **Přístupnost:** kontrast textu aspoň AA i na skle nad světly v pozadí, viditelný fokus, ovládání klávesnicí včetně záložek šipkami, popisky pro čtečky.

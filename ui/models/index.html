@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Apparel Studio</title>
+  <meta name="description" content="Turn a picture or a T-shirt pattern into a model for 3D printing. Everything runs on your computer.">
+  <meta name="theme-color" content="#121211">
+  <!-- CSP aplikace nepustí skripty ani styly vložené v HTML a nic z internetu, proto je tu všechno v souborech. -->
+  <link rel="stylesheet" href="../glass.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <span class="wordmark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+      <span>Apparel Studio</span>
+    </span>
+    <nav class="tabs" id="tabs" aria-label="Main">
+      <a href="#create">Create</a>
+      <a href="#library">Library</a>
+      <a href="#settings">Settings</a>
+    </nav>
+    <a class="bar-job" id="bar-job" href="#create" hidden></a>
+    <span class="bar-sample" id="bar-sample" hidden>Browser preview with sample data</span>
+  </header>
+
+  <main id="main">
+    <!-- Vytvoření modelu -->
+    <section class="screen stage" id="screen-create" aria-label="Create a model" hidden>
+      <canvas class="stage-canvas" id="canvas" tabindex="0" role="application" aria-label="3D preview" aria-describedby="canvas-help"></canvas>
+      <p class="visually-hidden" id="canvas-help">Arrow keys rotate the model, Shift with arrow keys moves it, plus and minus zoom, zero resets the view.</p>
+      <svg class="stage-marks" id="marks" aria-hidden="true"></svg>
+
+      <form class="pane pane-source" id="source" novalidate aria-label="New model">
+        <div class="pane-scroll">
+          <div class="seg seg-wide" data-seg role="radiogroup" aria-label="Start from">
+            <label><input type="radio" name="from" value="picture" checked><span class="seg-option">Picture</span></label>
+            <label><input type="radio" name="from" value="pattern"><span class="seg-option">T-shirt pattern</span></label>
+          </div>
+
+          <div class="stack" id="from-picture">
+            <div class="picture" id="picture">
+              <input class="visually-hidden" type="file" id="picture-file" accept="image/png,image/jpeg,image/webp">
+              <label class="picture-drop" for="picture-file">
+                <img id="picture-thumb" alt="" hidden>
+                <span class="picture-name" id="picture-name">Choose a picture or drop it here</span>
+                <span class="hint" id="picture-hint">PNG, JPG or WebP. One object on a plain background works best.</span>
+              </label>
+            </div>
+            <fieldset class="group">
+              <legend>What is in the picture</legend>
+              <div class="choices" id="presets"></div>
+            </fieldset>
+            <div class="notice" id="model-notice" hidden></div>
+          </div>
+
+          <div class="stack" id="from-pattern" hidden>
+            <fieldset class="group">
+              <legend>Cut</legend>
+              <div class="choices" id="cuts"></div>
+            </fieldset>
+            <fieldset class="group">
+              <legend>Color <span class="value" id="color-name"></span></legend>
+              <div class="strip" id="colors"></div>
+              <label class="custom"><input type="color" id="color-custom" value="#1f3d2f"> <span>Custom color</span></label>
+            </fieldset>
+          </div>
+
+          <div class="group">
+            <div class="row">
+              <label for="height">Height</label>
+              <span class="unit"><input class="number" type="number" id="height" min="20" max="2000" step="1" value="80" inputmode="decimal"> mm</span>
+            </div>
+            <input class="range" type="range" id="height-range" min="20" max="250" step="1" value="80" aria-label="Height in millimeters">
+            <p class="hint" id="height-hint"></p>
+          </div>
+        </div>
+        <div class="pane-foot">
+          <p class="error" id="source-error" role="alert"></p>
+          <button class="btn btn-solid" id="create-button">Create model</button>
+        </div>
+      </form>
+
+      <aside class="pane pane-model" id="model" aria-label="Model" hidden>
+        <div class="pane-scroll">
+          <header>
+            <h1 id="verdict" tabindex="-1"></h1>
+            <dl class="facts" id="facts"></dl>
+          </header>
+          <ul class="issues" id="issues"></ul>
+          <section class="edits" aria-labelledby="edits-title">
+            <div class="row">
+              <h2 id="edits-title">Edit</h2>
+              <span class="pair">
+                <button type="button" class="tool" id="undo" aria-label="Undo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+                <button type="button" class="tool" id="redo" aria-label="Redo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+              </span>
+            </div>
+            <p class="error" id="edit-error" role="alert"></p>
+            <div id="edits"></div>
+          </section>
+        </div>
+        <div class="pane-foot">
+          <div class="seg seg-wide" data-seg role="radiogroup" aria-label="File format">
+            <label><input type="radio" name="format" value="stl" checked><span class="seg-option">STL</span></label>
+            <label><input type="radio" name="format" value="3mf"><span class="seg-option">3MF</span></label>
+            <label><input type="radio" name="format" value="glb"><span class="seg-option">GLB</span></label>
+            <label><input type="radio" name="format" value="obj"><span class="seg-option">OBJ</span></label>
+          </div>
+          <p class="hint" id="format-hint"></p>
+          <button type="button" class="btn btn-solid" id="save-button">Save STL</button>
+          <div class="saved" id="saved" role="status"></div>
+        </div>
+      </aside>
+
+      <div class="stage-view" id="view-tools" role="group" aria-label="View">
+        <button type="button" class="tool" id="zoom-out" aria-label="Zoom out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" class="tool" id="zoom-in" aria-label="Zoom in"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button type="button" class="tool tool-text" id="view-reset">Reset view</button>
+      </div>
+
+      <div class="progress" id="progress" hidden>
+        <div class="row"><h2 id="progress-title" role="status"></h2><span class="value" id="progress-time"></span></div>
+        <ol class="progress-steps" id="progress-steps"></ol>
+        <p class="hint" id="progress-hint"></p>
+      </div>
+      <p class="stage-empty" id="stage-empty">Your model will stand here, on a 220 mm print bed.</p>
+    </section>
+
+    <section class="screen page" id="screen-setup" aria-label="First run" hidden></section>
+    <section class="screen page" id="screen-library" aria-label="Library" hidden></section>
+    <section class="screen page" id="screen-settings" aria-label="Settings" hidden></section>
+  </main>
+
+  <dialog class="ask" id="ask" aria-labelledby="ask-title">
+    <form method="dialog">
+      <h2 id="ask-title"></h2>
+      <p id="ask-text"></p>
+      <div class="ask-actions"><button class="btn btn-line" value="no">Keep it</button><button class="btn btn-solid" id="ask-yes" value="yes"></button></div>
+    </form>
+  </dialog>
+</body>
+</html>
