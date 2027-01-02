@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>3D Studio | Apparel mockups for your artwork</title>
   <meta name="description" content="See your artwork on a T-shirt or hoodie before you print it. Upload an image, place it to the centimeter and create a mockup in your browser.">
-  <meta name="theme-color" content="#050506">
+  <meta name="theme-color" content="#0c0f16">
   <!-- Musí být přímo v hlavičce: prohlížeč o přechodu rozhoduje dřív, než načte glass.css. -->
   <style>@view-transition { navigation: auto; }</style>
   <script>
@@ -48,7 +48,7 @@
         <li><a href="#examples">Examples</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
-      <a class="btn btn-primary nav-cta" href="../">Open studio</a>
+      <a class="btn nav-cta" href="../">Open studio</a>
       <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="bar-top" d="M4 8h16"/><path class="bar-bottom" d="M4 16h16"/></svg>
       </button>
@@ -56,117 +56,108 @@
   </header>
 
   <main id="content">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-light" aria-hidden="true"></div>
-      <h1 id="hero-title" class="enter" style="--i: 0">See your artwork on the garment before you print it.</h1>
-      <p class="hero-lead enter" style="--i: 1">A mockup studio for T-shirts and hoodies. Upload your artwork, place it to the centimeter and create the mockup in your browser.</p>
-      <div class="hero-actions enter" style="--i: 2">
-        <a class="btn btn-primary btn-lg" href="../">Open studio</a>
-        <a class="btn btn-glass btn-lg" href="#how-it-works">See how it works</a>
+    <!-- Hero a ateliér jsou jedna scéna: světlo padá od nadpisu až na podium. -->
+    <section class="scene" id="scene" aria-labelledby="hero-title">
+      <div class="scene-env" aria-hidden="true">
+        <span class="env-wall"></span>
+        <span class="env-key env-key-blue"></span>
+        <span class="env-key env-key-violet"></span>
+        <span class="env-floor"></span>
+        <span class="env-grain"></span>
       </div>
 
-      <div class="ws-frame" id="workspace" role="group" aria-label="Interactive mockup preview">
-        <div class="ws">
-          <figure class="ws-stage" id="ws-stage">
-            <div class="ws-env" aria-hidden="true">
-              <span class="env-beam"></span>
-              <span class="env-halo"></span>
-              <span class="env-floor"></span>
-              <span class="env-grain"></span>
-            </div>
+      <div class="hero">
+        <h1 id="hero-title" class="enter" style="--i: 0">See your artwork on the garment before you print it.</h1>
+        <p class="hero-lead enter" style="--i: 1">A mockup studio for T-shirts and hoodies. Upload your artwork, place it to the centimeter and create the mockup in your browser.</p>
+        <div class="hero-actions enter" style="--i: 2">
+          <a class="btn btn-solid btn-lg" href="../">Open studio</a>
+          <a class="btn btn-glass btn-lg" href="#how-it-works">See how it works</a>
+        </div>
+      </div>
 
-            <div class="ws-view">
-              <span class="garment-shadow" aria-hidden="true"></span>
-              <div class="garment-float">
-                <div class="garment-tilt">
-                  <div class="garment-turn" id="garment-turn">
-                    <svg id="hero-garment" class="hero-garment" role="img" aria-labelledby="hero-garment-label"></svg>
-                    <svg id="hero-guides" class="hero-guides" aria-hidden="true"></svg>
-                  </div>
-                </div>
+      <div class="stage" id="workspace" role="group" aria-label="Interactive mockup preview">
+        <figure class="stage-view">
+          <span class="env-halo" aria-hidden="true"></span>
+          <div class="podium" aria-hidden="true"><div class="podium-disc"><span class="podium-ticks"></span><span class="podium-pool"></span></div></div>
+          <div class="garment-float">
+            <div class="garment-tilt">
+              <div class="garment-turn" id="garment-turn">
+                <svg id="hero-garment" class="hero-garment" role="img" aria-labelledby="hero-garment-label"></svg>
+                <svg id="hero-guides" class="hero-guides" aria-hidden="true"></svg>
               </div>
             </div>
+          </div>
+          <p class="drop-note" aria-hidden="true">Drop to place it on the garment</p>
+          <figcaption id="hero-garment-label" class="visually-hidden" aria-live="polite"></figcaption>
+        </figure>
 
-            <div class="ws-top">
-              <p class="ws-status" id="ws-status"><span class="ws-dot" aria-hidden="true"></span>Live preview</p>
-              <p class="ws-side" id="ws-side" aria-hidden="true">Front view</p>
+        <div class="col col-left">
+          <div class="pane glass pane-garment">
+            <h2 class="pane-title" id="demo-garment">Garment</h2>
+            <div class="seg seg-grid cards" data-seg role="radiogroup" aria-labelledby="demo-garment" style="--cols: 2">
+              <label><input type="radio" name="hero-garment" value="tshirt" checked><span class="seg-option card-option"><svg class="thumb" data-thumb="tshirt" aria-hidden="true"></svg>T-shirt</span></label>
+              <label><input type="radio" name="hero-garment" value="hoodie"><span class="seg-option card-option"><svg class="thumb" data-thumb="hoodie" aria-hidden="true"></svg>Hoodie</span></label>
             </div>
-            <dl class="ws-spec" aria-hidden="true">
-              <div><dt>Garment</dt><dd id="spec-garment">Black T-shirt</dd></div>
-              <div><dt>Print size</dt><dd id="spec-size">26 × 11 cm</dd></div>
-              <div><dt>Artwork</dt><dd>Sample</dd></div>
-            </dl>
-            <figcaption id="hero-garment-label" class="visually-hidden" aria-live="polite"></figcaption>
-          </figure>
+          </div>
 
-          <div class="ws-panel glass">
-            <div class="ws-intro">
-              <h2>Try it here</h2>
-              <p>Change anything. The preview follows.</p>
-            </div>
+          <div class="pane glass pane-color">
+            <h2 class="pane-title"><span id="demo-color">Garment color</span><span class="pane-value" id="hero-color-name" aria-hidden="true">Black</span></h2>
+            <div class="swatches" id="hero-swatches" role="radiogroup" aria-labelledby="demo-color"></div>
+          </div>
+        </div>
 
-            <div class="ws-group">
-              <div class="ws-field">
-                <div class="ws-label"><span id="demo-garment">Garment</span></div>
-                <div class="seg seg-grid ws-cards" data-seg role="radiogroup" aria-labelledby="demo-garment" style="--cols: 2">
-                  <label><input type="radio" name="hero-garment" value="tshirt" checked><span class="seg-option ws-card"><svg class="ws-thumb" data-thumb="tshirt" aria-hidden="true"></svg>T-shirt</span></label>
-                  <label><input type="radio" name="hero-garment" value="hoodie"><span class="seg-option ws-card"><svg class="ws-thumb" data-thumb="hoodie" aria-hidden="true"></svg>Hoodie</span></label>
-                </div>
-              </div>
-              <div class="ws-field">
-                <div class="ws-label"><span id="demo-color">Garment color</span><span class="ws-value" id="hero-color-name" aria-hidden="true">Black</span></div>
-                <div class="hero-swatches" id="hero-swatches" role="radiogroup" aria-labelledby="demo-color"></div>
-              </div>
+        <div class="col col-right">
+          <div class="pane glass pane-art" id="art-pane">
+            <h2 class="pane-title">Artwork</h2>
+            <div class="art">
+              <span class="art-thumb" aria-hidden="true"><img id="art-image" alt="" width="52" height="52"></span>
+              <span class="art-text"><strong id="art-name">Sample artwork</strong><span id="art-note">Swap in your own image</span></span>
             </div>
+            <div class="art-actions">
+              <input type="file" id="art-file" class="visually-hidden" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-describedby="art-status">
+              <label for="art-file" class="btn btn-glass btn-art">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                <span id="art-label">Upload image</span>
+              </label>
+              <button type="button" class="btn btn-quiet" id="art-reset" hidden>Use sample</button>
+            </div>
+            <p class="pane-note" id="art-status" role="status">PNG, JPG, WebP or SVG. It stays in this tab.</p>
+          </div>
 
-            <div class="ws-group">
-              <div class="ws-field">
-                <div class="ws-label"><span id="demo-area">Print area</span></div>
-                <div class="seg seg-grid" data-seg role="radiogroup" aria-labelledby="demo-area" style="--cols: 2">
-                  <label><input type="radio" name="hero-area" value="front" checked><span class="seg-option">Front</span></label>
-                  <label><input type="radio" name="hero-area" value="back"><span class="seg-option">Back</span></label>
-                </div>
-              </div>
-              <div class="ws-field">
-                <div class="ws-label">
-                  <label for="hero-width">Print width</label>
-                  <output class="ws-value" id="hero-width-value" for="hero-width">26 cm</output>
-                </div>
-                <div class="ws-slider">
-                  <input type="range" id="hero-width" class="range" min="10" max="40" step="1" value="26" aria-describedby="hero-width-hint">
-                  <div class="ws-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                </div>
-                <p class="ws-hint" id="hero-width-hint">Standard print</p>
-              </div>
+          <div class="pane glass pane-width">
+            <div class="pane-title">
+              <label for="hero-width">Print width</label>
+              <span class="pane-value" id="hero-width-hint">Standard print</span>
             </div>
+            <p class="readout" aria-hidden="true"><output id="hero-width-value" for="hero-width">26</output><span>cm</span><small id="hero-height">11 cm tall</small></p>
+            <div class="slider">
+              <input type="range" id="hero-width" class="range" min="10" max="40" step="1" value="26" aria-describedby="hero-width-hint">
+              <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
 
-            <div class="ws-next">
-              <a class="btn btn-glass" href="../">Use your own artwork</a>
-              <p>Opens the full studio with sleeves, exact position and camera angles.</p>
-            </div>
+          <a class="pane glass pane-link" href="../">
+            <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span>
+            <span><strong>Open the full studio</strong><span>Sleeves, exact position, camera</span></span>
+          </a>
+        </div>
+
+        <div class="dock pane glass">
+          <span class="dock-label" id="demo-area">Print side</span>
+          <div class="seg" data-seg role="radiogroup" aria-labelledby="demo-area">
+            <label><input type="radio" name="hero-area" value="front" checked><span class="seg-option">Front</span></label>
+            <label><input type="radio" name="hero-area" value="back"><span class="seg-option">Back</span></label>
           </div>
         </div>
       </div>
     </section>
 
     <section class="facts" aria-label="At a glance" data-reveal>
-      <dl>
-        <div>
-          <svg class="fact-icon" viewBox="0 0 40 24" aria-hidden="true"><path d="M5 4 1.5 7.5 4 11l2-1.2V20h10V9.8L18 11l2.500-3.500L17 4h-3a3 3 0 0 1-6 0z"/><path d="M26 7.500 23 20h2.200L27 14v6h9v-6l1.800 6H40L37 7.500 34 6a3 3 0 1 0-5 0z"/></svg>
-          <dt>Garments</dt><dd><strong>2</strong><span>T-shirt and hoodie</span></dd>
-        </div>
-        <div>
-          <svg class="fact-icon" viewBox="0 0 40 24" aria-hidden="true"><rect x="9" y="3" width="10" height="18" rx="2"/><rect x="21" y="3" width="10" height="18" rx="2"/><rect x="2" y="7" width="4" height="8" rx="1.500"/><rect x="34" y="7" width="4" height="8" rx="1.500"/></svg>
-          <dt>Print areas</dt><dd><strong>4</strong><span>Front, back and both sleeves</span></dd>
-        </div>
-        <div>
-          <svg class="fact-icon" viewBox="0 0 40 24" aria-hidden="true"><path d="M20 21 4 17M20 21 9 7M20 21V3M20 21 31 7M20 21l16-4"/><circle cx="20" cy="21" r="1.500"/></svg>
-          <dt>Camera angles</dt><dd><strong>5</strong><span>From straight on to three-quarter</span></dd>
-        </div>
-        <div>
-          <svg class="fact-icon" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 19h36M2 19V9M8 19v-5M14 19v-5M20 19V9M26 19v-5M32 19v-5M38 19V9"/></svg>
-          <dt>Precision</dt><dd><strong>0.5<small>cm</small></strong><span>Steps for size and position</span></dd>
-        </div>
+      <dl class="glass">
+        <div><dt>Garments</dt><dd><strong>2</strong><span>T-shirt and hoodie</span></dd></div>
+        <div><dt>Print areas</dt><dd><strong>4</strong><span>Front, back and both sleeves</span></dd></div>
+        <div><dt>Camera angles</dt><dd><strong>5</strong><span>Straight on to three-quarter</span></dd></div>
+        <div><dt>Precision</dt><dd><strong>0.5<small>cm</small></strong><span>Size and offset steps</span></dd></div>
       </dl>
     </section>
 
@@ -177,45 +168,48 @@
       </div>
 
       <div class="bento">
-        <article class="tile glass tile-wide" data-reveal style="--i: 0">
+        <article class="tile glass tile-measure" data-reveal style="--i: 0">
+          <svg class="closeup" id="closeup" aria-hidden="true"></svg>
           <div class="tile-text">
             <h3>Placement to the centimeter</h3>
             <p>Set the width and offset of your artwork in centimeters. A 5 cm grid shows exactly where the print lands.</p>
           </div>
-          <div class="backdrop measure-stage" aria-hidden="true">
-            <svg viewBox="0 0 160 84" class="measure">
-              <path class="measure-grid" d="M-400 -42H560M-400 -21H560M-400 0H560M-400 21H560M-400 42H560M-400 63H560M-400 84H560M-400 105H560M-400 126H560M-400 -60V150M-380 -60V150M-360 -60V150M-340 -60V150M-320 -60V150M-300 -60V150M-280 -60V150M-260 -60V150M-240 -60V150M-220 -60V150M-200 -60V150M-180 -60V150M-160 -60V150M-140 -60V150M-120 -60V150M-100 -60V150M-80 -60V150M-60 -60V150M-40 -60V150M-20 -60V150M0 -60V150M20 -60V150M40 -60V150M60 -60V150M80 -60V150M100 -60V150M120 -60V150M140 -60V150M160 -60V150M180 -60V150M200 -60V150M220 -60V150M240 -60V150M260 -60V150M280 -60V150M300 -60V150M320 -60V150M340 -60V150M360 -60V150M380 -60V150M400 -60V150M420 -60V150M440 -60V150M460 -60V150M480 -60V150M500 -60V150M520 -60V150M540 -60V150M560 -60V150"/>
-              <rect x="47" y="18" width="66" height="28" rx="3.5" class="measure-print"/>
-              <text x="80" y="35.4" text-anchor="middle" class="measure-print-text">DEMO</text>
-              <rect x="47" y="18" width="66" height="28" class="measure-frame"/>
-              <path class="measure-dim" d="M47 57H113M47 54.5V59.5M113 54.5V59.5"/>
-              <text x="80" y="69" text-anchor="middle" class="measure-label">28 cm</text>
-            </svg>
+        </article>
+
+        <article class="tile glass tile-areas" data-reveal style="--i: 1">
+          <div class="areas" aria-hidden="true">
+            <svg data-areas="front"></svg>
+            <svg data-areas="back"></svg>
+          </div>
+          <div class="tile-text">
+            <h3>Four print areas</h3>
+            <p>Front, back and both sleeves. Each one remembers its own size and position.</p>
           </div>
         </article>
 
-        <article class="tile glass" data-reveal style="--i: 1">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-          <h3>Your own artwork</h3>
-          <p>Drop in a PNG, JPG, WebP or SVG and see it on the garment right away.</p>
+        <article class="tile glass tile-files" data-reveal style="--i: 2">
+          <ul class="files" aria-hidden="true"><li>PNG</li><li>JPG</li><li>WebP</li><li>SVG</li></ul>
+          <div class="tile-text">
+            <h3>Your own artwork</h3>
+            <p>Drop in an image and see it on the garment right away.</p>
+          </div>
         </article>
 
-        <article class="tile glass" data-reveal style="--i: 2">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg>
-          <h3>Four print areas</h3>
-          <p>Front, back and both sleeves. Each one remembers its own size and position.</p>
-        </article>
-
-        <article class="tile glass" data-reveal style="--i: 3">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z"/></svg>
-          <h3>Any color</h3>
-          <p>Start from six garment colors or pick an exact shade of your own.</p>
+        <article class="tile glass tile-color" data-reveal style="--i: 3">
+          <div class="chips" id="color-chips" aria-hidden="true"></div>
+          <div class="tile-text">
+            <h3>Any color</h3>
+            <p>Start from six garment colors or pick an exact shade of your own.</p>
+          </div>
         </article>
 
         <article class="tile glass tile-ai" data-reveal style="--i: 4">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg>
+          <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg></span>
+          <ul class="inputs" aria-hidden="true"><li>Garment</li><li>Color</li><li>Artwork</li><li>Placement</li><li>Camera</li></ul>
+          <div class="tile-text">
             <h3>An AI model in the designer's chair</h3>
             <p>Claude skills turn an AI model into a mockup designer that composes the scene from your settings.</p>
+          </div>
         </article>
       </div>
     </section>
@@ -225,11 +219,11 @@
         <h2 id="how-title">From image to mockup in four steps</h2>
         <p>Everything happens in one workspace, and the preview updates as you go.</p>
       </div>
-      <ol class="steps">
-        <li class="step" data-reveal style="--i: 0"><span class="step-no" aria-hidden="true">1</span><h3>Choose a garment</h3><p>Pick a T-shirt or hoodie and set its color.</p></li>
-        <li class="step" data-reveal style="--i: 1"><span class="step-no" aria-hidden="true">2</span><h3>Upload your artwork</h3><p>Drag an image into the studio or browse your files.</p></li>
-        <li class="step" data-reveal style="--i: 2"><span class="step-no" aria-hidden="true">3</span><h3>Place it precisely</h3><p>Choose the print area, width and offset.</p></li>
-        <li class="step" data-reveal style="--i: 3"><span class="step-no" aria-hidden="true">4</span><h3>Create and download</h3><p>Pick a camera angle, create the mockup and save it.</p></li>
+      <ol class="steps glass" data-reveal>
+        <li class="step"><span class="step-no" aria-hidden="true">1</span><div><h3>Choose a garment</h3><p>Pick a T-shirt or hoodie and set its color.</p></div></li>
+        <li class="step"><span class="step-no" aria-hidden="true">2</span><div><h3>Upload your artwork</h3><p>Drag an image into the studio or browse your files.</p></div></li>
+        <li class="step"><span class="step-no" aria-hidden="true">3</span><div><h3>Place it precisely</h3><p>Choose the print area, width and offset.</p></div></li>
+        <li class="step"><span class="step-no" aria-hidden="true">4</span><div><h3>Create and download</h3><p>Pick a camera angle, create the mockup and save it.</p></div></li>
       </ol>
     </section>
 
@@ -246,23 +240,23 @@
         <h2 id="faq-title">Questions, answered</h2>
       </div>
       <div class="faq" data-reveal>
-        <details>
+        <details class="glass">
           <summary>What do I get?</summary>
           <p>A mockup image you can download, plus a transparent PNG of your layout. The studio can't export 3D models yet.</p>
         </details>
-        <details>
+        <details class="glass">
           <summary>Which file types can I upload?</summary>
           <p>PNG, JPG, WebP and SVG. Your artwork appears on the garment as soon as it loads.</p>
         </details>
-        <details>
+        <details class="glass">
           <summary>How is placement measured?</summary>
           <p>In centimeters. Offsets start at the center of the print area, as seen facing that side of the garment. Positive values move the artwork right or down, negative values left or up.</p>
         </details>
-        <details>
+        <details class="glass">
           <summary>Which garments are available?</summary>
           <p>A T-shirt and a hoodie for now. More garments are still being decided.</p>
         </details>
-        <details>
+        <details class="glass">
           <summary>Is the studio finished?</summary>
           <p>It's an early version. You can set up layouts and export them today. The engine that renders final mockups is still in development, so the Mockup view shows a sample result.</p>
         </details>
@@ -270,20 +264,31 @@
     </section>
 
     <section class="final glass" aria-labelledby="final-title" data-reveal>
-      <h2 id="final-title">Try it with your own artwork</h2>
-      <p>All you need is an image.</p>
-      <a class="btn btn-primary btn-lg" href="../">Open studio</a>
+      <div class="final-text">
+        <h2 id="final-title">Try it with your own artwork</h2>
+        <p>All you need is an image.</p>
+        <a class="btn btn-solid btn-lg" href="../">Open studio</a>
+      </div>
+      <div class="final-garments" aria-hidden="true">
+        <svg data-final="back"></svg>
+        <svg data-final="front"></svg>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
-    <span class="wordmark">
-      <span class="wordmark-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>
-      <span>3D Studio</span>
-    </span>
+    <div>
+      <span class="wordmark">
+        <span class="wordmark-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></span>
+        <span>3D Studio</span>
+      </span>
+      <p>Apparel mockups for your artwork.</p>
+    </div>
     <ul class="footer-links">
       <li><a href="../">Studio</a></li>
       <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">How it works</a></li>
+      <li><a href="#examples">Examples</a></li>
       <li><a href="#faq">FAQ</a></li>
       <li><a href="https://github.com/marcokrystyn/3D-studio-for-ai-models">GitHub</a></li>
     </ul>

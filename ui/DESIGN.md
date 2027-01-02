@@ -11,6 +11,12 @@ Platí pro landing page (`ui/landing/`) i studio (`ui/index.html`). Společné t
 7. **Mezery a zaoblení:** mřížka 4 px. Zaoblení podle velikosti prvku: 8, 12, 16, 22, 28 px, tlačítka kulatá.
 8. **Sklo:** rozostření 24 px, výplň bílá 2 až 10 %, okraj chytá světlo shora a odlesk sleduje kurzor. Bez podpory `backdrop-filter` se použije plná tmavá plocha.
 9. **Pohyb:** indikátor přepínače doklouže pod vybranou volbu, barva oblečení se přelije, při vykreslování je vidět silueta nastaveného oblečení a okraj hlavního tlačítka se otáčí. Mezi stránkami je plynulý přechod, světla v pozadí pomalu plují. Při `prefers-reduced-motion` se animace vypnou a obsah je hned vidět.
-10. **Ukázka na landing page:** jeden ateliér přes celou plochu (stěna, reflektor, podlaha, stín a odraz), ovládání nad ním plave jako skleněný panel. Světlo za oblečením přebírá odstín jeho barvy. Kóta na potisku ukazuje, co posuvník mění. Oblečení se mezi předkem a zády otočí a lehce sleduje kurzor. Na mobilu zůstává náhled při nastavování nahoře.
+10. **Landing page** má vlastní, filmovější podobu (`ui/landing/style.css` přebíjí tokeny z `glass.css` jen pro sebe):
+    - **Barvy:** břidlicový grafit `#090b10` až `#232a39`, modré světlo zleva a fialové zprava, vždy tlumené. Plnou barvu má jen tlačítko Open studio.
+    - **Sklo:** tři tloušťky (plovoucí panel, dlaždice v obsahu, zapuštěný prvek) a v každém panelu je světlejší místo jinde. Zaoblení 18, 12 a 8 px.
+    - **Ateliér:** přes celou šířku okna, bez rámu. Oblečení stojí na otočném podiu, panely plavou kolem něj. Přepnutí na záda otočí i podium. Světlo za oblečením přebírá odstín látky.
+    - **Vlastní potisk:** obrázek zůstává v kartě prohlížeče, nikam se neodesílá. Vysoké obrázky mají menší největší šířku, aby se vešly mezi límec a lem.
+    - **Dlaždice:** každá ukazuje to, o čem mluví, skutečnou kresbou, ne ikonou.
+    - **Mobil:** všechno, co mění náhled, se s ním vejde na jednu obrazovku.
 11. **Rozložení studia:** od 1280 px tři sloupce (nastavení, náhled, souhrn a export), pod tím dva. Do 860 px jeden sloupec: náhled zůstává přichycený nahoře a tlačítko Create mockup dole.
 12. **Přístupnost:** kontrast textu aspoň AA i na skle nad světly v pozadí, viditelný fokus, ovládání klávesnicí včetně záložek šipkami, popisky pro čtečky.

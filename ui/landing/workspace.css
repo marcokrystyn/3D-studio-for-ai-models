@@ -1,451 +1,460 @@
-/* Živá ukázka: ateliér (světlo, podlaha, oblečení) a skleněný panel s ovládáním.
-   Obecné tokeny, tlačítka a přepínače jsou v ../glass.css. */
+/* Scéna na landing page: ateliér přes celou šířku okna, oblečení na otočném podiu
+   a kolem něj samostatné skleněné panely. Materiály a tlačítka jsou v style.css. */
 
 @property --tint {
   syntax: '<color>';
-  initial-value: #8792b8;
+  initial-value: #7f8dc4;
   inherits: true;
 }
 
-/* ---------- Rám: vnější skleněná obruba a v ní plocha ateliéru ---------- */
-
-.ws-frame {
-  --tint: #8792b8;
-  --panel: 348px;
+.scene {
   position: relative;
-  width: min(1320px, 100vw - 2 * var(--gutter));
-  margin-top: clamp(44px, 5.5vw, 68px);
-  padding: 9px;
-  border-radius: 40px;
-  text-align: left;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025) 40%, rgba(255, 255, 255, 0.045));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
-    0 70px 120px -60px rgba(0, 0, 0, 0.95),
-    0 0 110px -50px color-mix(in srgb, var(--tint) 45%, transparent);
-  transition: --tint 900ms var(--ease-out);
+  isolation: isolate;
+  margin-top: -96px; /* světlo začíná už za navigací, s rezervou nad horním okrajem */
+  padding-top: 96px;
+  overflow-x: clip; /* světla smějí přesáhnout dolů, ne do stran */
+  transition: --tint 1100ms var(--ease-out);
 }
 
-.ws {
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--panel) minmax(0, 1fr);
-  min-height: 724px;
-  overflow: clip;
-  border-radius: 32px;
-  background: #08090b;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.7);
-}
+/* ---------- Prostředí: stěna, dvě světla, podlaha ---------- */
 
-/* ---------- Ateliér: jde přes celou plochu, panel leží nad ním ---------- */
+/* Všechno se odměřuje od spodní hrany: tam je podlaha i podium. */
+.scene-env { --horizon: 208px; position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.scene-env span { position: absolute; inset: 0; }
 
-.ws-stage {
-  --tx: 0;
-  --ty: 0;
-  --focus: calc(50% + var(--panel) / 2); /* střed volné plochy vedle panelu */
-  position: relative;
-  grid-row: 1;
-  grid-column: 1 / -1;
-  margin: 0;
-}
-
-.ws-env { position: absolute; inset: 0; overflow: hidden; }
-
-.ws-env span { position: absolute; inset: 0; }
-
-/* Stěna: měkké světlo za oblečením přechází do tmy. */
-.ws-env {
+.env-wall {
   background:
-    radial-gradient(46% 58% at var(--focus) 40%, #2b2e37 0%, rgba(30, 32, 39, 0.72) 42%, transparent 78%),
-    linear-gradient(180deg, #101217 0%, #0c0d11 62%, #08090b 100%);
+    radial-gradient(46vw 560px at 50% calc(100% - 430px), rgba(62, 74, 108, 0.66), rgba(34, 41, 59, 0.4) 46%, transparent 100%),
+    linear-gradient(180deg, transparent 30%, rgba(20, 25, 36, 0.5) 74%, rgba(14, 18, 26, 0.7));
+  -webkit-mask: linear-gradient(#000 calc(100% - var(--horizon) + 10px), transparent calc(100% - var(--horizon) + 60px));
+  mask: linear-gradient(#000 calc(100% - var(--horizon) + 10px), transparent calc(100% - var(--horizon) + 60px));
 }
 
-/* Reflektor shora, lehce se natáčí za kurzorem. */
-.env-beam {
-  transform-origin: var(--focus) -12%;
-  background: conic-gradient(from 150deg at var(--focus) -12%, transparent 0deg, rgba(206, 215, 255, 0.07) 13deg, rgba(206, 215, 255, 0.15) 30deg, rgba(206, 215, 255, 0.07) 47deg, transparent 60deg, transparent 360deg);
-  -webkit-mask: linear-gradient(180deg, #000 10%, rgba(0, 0, 0, 0.5) 50%, transparent 88%);
-  mask: linear-gradient(180deg, #000 10%, rgba(0, 0, 0, 0.5) 50%, transparent 88%);
-  filter: blur(14px);
-  rotate: calc(var(--tx) * -2.5deg);
+/* Modré světlo zleva, fialové zprava. */
+.env-key { inset: 0 0 120px !important; -webkit-mask: linear-gradient(transparent, #000 24%, transparent 90%); mask: linear-gradient(transparent, #000 24%, transparent 90%); }
+
+.env-key-blue {
+  background: conic-gradient(from 124deg at 14% -8%, transparent 0deg, rgba(104, 138, 255, 0.035) 9deg, rgba(122, 152, 255, 0.12) 20deg, rgba(104, 138, 255, 0.035) 31deg, transparent 42deg);
+  transform-origin: 14% -8%;
 }
 
-/* Světlo za oblečením přebírá odstín jeho barvy. */
-.env-halo {
-  background: radial-gradient(27% 36% at calc(var(--focus) + var(--tx) * 22px) calc(45% + var(--ty) * 12px), color-mix(in srgb, var(--tint) 46%, transparent), transparent 100%);
-  opacity: 0.62;
+.env-key-violet {
+  background: conic-gradient(from 194deg at 86% -8%, transparent 0deg, rgba(150, 112, 255, 0.035) 11deg, rgba(164, 128, 255, 0.105) 22deg, rgba(150, 112, 255, 0.035) 33deg, transparent 44deg);
+  transform-origin: 86% -8%;
 }
 
-/* Podlaha: hrana se stěnou je zaoblená do ztracena, ve středu louže světla. */
+/* Lesklá podlaha: odráží obě světla a barvu oblečení, dole přechází do stránky. */
 .env-floor {
   top: auto !important;
-  height: 25%;
+  height: var(--horizon);
   background:
-    radial-gradient(38% 62% at var(--focus) 26%, color-mix(in srgb, var(--tint) 26%, rgba(255, 255, 255, 0.1)), transparent 100%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(0, 0, 0, 0.35) 70%);
-  -webkit-mask: linear-gradient(180deg, transparent, #000 34%);
-  mask: linear-gradient(180deg, transparent, #000 34%);
+    radial-gradient(30vw 92px at 50% 74px, color-mix(in srgb, var(--tint) 34%, transparent), transparent 100%),
+    radial-gradient(34vw 74px at 30% 26px, rgba(92, 124, 240, 0.25), transparent 100%),
+    radial-gradient(34vw 74px at 70% 26px, rgba(136, 100, 232, 0.22), transparent 100%),
+    linear-gradient(180deg, #1c2230 0%, #11151e 42%, rgba(9, 11, 16, 0.94) 100%);
+  -webkit-mask: linear-gradient(transparent, #000 34px calc(100% - 90px), transparent);
+  mask: linear-gradient(transparent, #000 34px calc(100% - 90px), transparent);
 }
 
+/* Filmové zrno zároveň brání pruhům v tmavých přechodech. */
 .env-grain {
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* ---------- Oblečení ---------- */
+/* ---------- Rozložení: oblečení uprostřed, panely po stranách, přepínač strany dole ---------- */
 
-.ws-view {
-  position: absolute;
-  top: 42px;
-  bottom: 104px;
-  left: var(--focus);
-  aspect-ratio: 1;
-  max-width: calc(100% - var(--panel) - 32px);
-  translate: -50% 0;
-  perspective: 1500px;
+.stage {
+  --side: 292px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  width: min(1400px, 100% - 2 * var(--gutter));
+  height: clamp(680px, 82vh, 840px);
+  margin: 54px auto 0;
+  padding-bottom: 64px;
 }
 
+.stage-view { position: absolute; inset: 0 0 64px; margin: 0; perspective: 1500px; }
+
+/* Kresba je čtverec 92 × 92 cm, lem sahá skoro ke spodní hraně. */
 .garment-float,
+.env-halo,
+.podium { position: absolute; bottom: 92px; left: 50%; }
+
+.garment-float {
+  --size: min(calc(82vh - 130px), 690px, 100vw - 2 * var(--side) - 2 * var(--gutter) + 40px);
+  width: max(var(--size), 430px);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  transform-style: preserve-3d;
+}
+
 .garment-tilt,
 .garment-turn { width: 100%; height: 100%; transform-style: preserve-3d; }
 
-.garment-tilt { transform: rotateX(calc(var(--ty) * -2.6deg)) rotateY(calc(var(--tx) * 6deg)) translate3d(calc(var(--tx) * 5px), 0, 0); }
+.hero-garment { display: block; width: 100%; height: 100%; -webkit-box-reflect: below -6% linear-gradient(transparent 80%, rgba(0, 0, 0, 0.24)); }
 
-/* Odraz v podlaze; kde ho prohlížeč neumí, zůstane jen stín. */
-.hero-garment {
-  display: block;
-  width: 100%;
-  height: 100%;
-  -webkit-box-reflect: below -5.5% linear-gradient(transparent 82%, rgba(0, 0, 0, 0.2));
-}
-
-.hero-garment .garment-root { filter: drop-shadow(0 1.4px 2.6px rgba(0, 0, 0, 0.5)); }
+/* Od pozadí látku odděluje světlo za ní, ne barevný obrys. */
+.hero-garment .garment-root { filter: drop-shadow(0 1.6px 2.8px rgba(2, 4, 10, 0.6)); }
 
 .hero-garment .garment-fill { transition: fill var(--d-slow) var(--ease-out); }
 .hero-garment .garment-line,
 .hero-garment .garment-cord { transition: stroke var(--d-slow) var(--ease-out); }
 
-.garment-shadow {
-  position: absolute;
-  right: 15%;
-  bottom: -3.5%;
-  left: 15%;
-  height: 7%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.4) 55%, transparent);
-  filter: blur(7px);
+/* Světlo přímo za oblečením: vlevo modrá, vpravo fialová, uprostřed odstín látky. */
+.env-halo {
+  width: 1120px;
+  height: 760px;
+  bottom: 60px;
+  background:
+    radial-gradient(33% 46% at 36% 46%, rgba(88, 116, 226, 0.23), transparent 100%),
+    radial-gradient(33% 46% at 65% 48%, rgba(128, 98, 216, 0.21), transparent 100%),
+    radial-gradient(24% 40% at 50% 44%, color-mix(in srgb, var(--tint) 34%, transparent), transparent 100%);
+  translate: -50% 0;
+  pointer-events: none;
 }
 
-/* Klidový pohyb: oblečení se sotva znatelně vznáší, stín mu odpovídá. */
+/* ---------- Podium: kruhová deska v perspektivě, otáčí se s oblečením ---------- */
+
+.podium { bottom: 24px; width: 720px; height: 150px; translate: -50% 0; filter: drop-shadow(0 11px 0 #0d1119) drop-shadow(0 12px 0 rgba(150, 168, 236, 0.16)) drop-shadow(0 34px 26px rgba(0, 0, 0, 0.7)); }
+
+.podium-disc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 720px;
+  height: 720px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scaleY(0.2);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 57.5%, rgba(190, 204, 255, 0.16) 57.7% 58%, transparent 58.3%),
+    radial-gradient(closest-side, #2d3549 0%, #222939 58%, #1a202d 100%);
+  box-shadow: inset 0 0 0 2px rgba(188, 202, 255, 0.24), inset 0 10px 0 -4px rgba(214, 223, 255, 0.24);
+}
+
+.podium-disc span { position: absolute; inset: 0; border-radius: 50%; }
+
+/* Dílky po obvodu: při přechodu na záda se otočí o půl kruhu. */
+.podium-ticks {
+  background: repeating-conic-gradient(rgba(206, 217, 255, 0.34) 0deg 0.5deg, transparent 0.5deg 5deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 87%, #000 87.3% 92.5%, transparent 92.8%);
+  mask: radial-gradient(closest-side, transparent 87%, #000 87.3% 92.5%, transparent 92.8%);
+  transition: transform 960ms cubic-bezier(0.5, 0, 0.15, 1);
+}
+
+.is-back .podium-ticks { transform: rotate(180deg); }
+
+/* Louže světla a uprostřed kontaktní stín. */
+.podium-pool {
+  background:
+    radial-gradient(34% 34% at 50% 47%, rgba(3, 5, 9, 0.88), rgba(3, 5, 9, 0.5) 48%, transparent 100%),
+    radial-gradient(closest-side, color-mix(in srgb, var(--tint) 62%, transparent), color-mix(in srgb, var(--tint) 18%, transparent) 68%, transparent);
+}
+
+/* Klidový pohyb: oblečení se nad podiem sotva znatelně vznáší. */
 .is-visible .garment-float { animation: float 8s ease-in-out infinite alternate; }
-.is-visible .garment-shadow { animation: float-shadow 8s ease-in-out infinite alternate; }
+.is-visible .podium-pool { animation: pool 8s ease-in-out infinite alternate; }
 
-@keyframes float { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
-@keyframes float-shadow { from { transform: scaleX(1); opacity: 1; } to { transform: scaleX(0.95); opacity: 0.78; } }
+@keyframes float { from { transform: translateY(2px); } to { transform: translateY(-6px); } }
+@keyframes pool { from { opacity: 1; } to { opacity: 0.84; } }
 
-/* ---------- Kóta: ukazuje, co posuvník mění ---------- */
+/* ---------- Kóta na potisku ---------- */
 
-.hero-guides { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: #a9b6ff; }
-
+.hero-guides { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: #b4c0ff; }
 .hero-guides.on-light { color: #3446b8; }
 
-.guide-line { fill: none; stroke: currentColor; stroke-width: 1.5px; vector-effect: non-scaling-stroke; opacity: 0.75; transition: opacity var(--d-base) var(--ease-out); }
-
+.guide-line { fill: none; stroke: currentColor; stroke-width: 1.5px; vector-effect: non-scaling-stroke; opacity: 0.8; transition: opacity var(--d-base) var(--ease-out); }
 .guide-frame { fill: none; stroke: currentColor; stroke-width: 1.25px; stroke-dasharray: 6 4.5; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity var(--d-base) var(--ease-out); }
-
-.guide-pill { fill: rgba(12, 13, 17, 0.9); stroke: rgba(255, 255, 255, 0.16); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-
+.guide-pill { fill: rgba(11, 14, 22, 0.92); stroke: rgba(190, 203, 255, 0.22); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .guide-text { fill: var(--c-text); font-family: var(--font); font-weight: 550; font-variant-numeric: tabular-nums; }
 
 .is-sizing .guide-line,
-.is-sizing .guide-frame,
-.ws-slider:hover .guide-frame { opacity: 1; }
+.is-sizing .guide-frame { opacity: 1; }
 
-/* Obrys potisku se ukáže i při najetí nebo fokusu na posuvník. */
-.ws-frame:has(.range:is(:hover, :focus-visible)) .guide-frame { opacity: 0.85; }
+/* Obrys potisku napoví i při najetí na panely, které ho mění. */
+.stage:has(.pane-width:hover, .pane-art:hover, .range:focus-visible) .guide-frame { opacity: 0.9; }
 
-/* ---------- Popisky v ateliéru ---------- */
-
-.ws-top {
-  position: absolute;
-  top: 22px;
-  right: 24px;
-  left: calc(var(--panel) + 24px);
-  display: flex;
-  justify-content: space-between;
-  color: var(--c-text-2);
-  font-size: var(--fs-sm);
+/* Tyhle vrstvy posouvá workspace.js za kurzorem; karta je drží hotové a nepřekresluje je. */
+@media (min-width: 961px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .env-halo, .env-key, .garment-tilt { will-change: transform; }
 }
 
-.ws-status { display: flex; align-items: center; gap: 9px; }
+/* ---------- Panely: levý a pravý sloupec nejsou stejně vysoko, scéna má hloubku ---------- */
 
-.ws-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--c-success); }
+.col { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 14px; }
 
-.ws-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--c-success); opacity: 0; }
+.col-left { grid-column: 1; padding-top: 74px; }
+.col-right { grid-column: 3; padding-top: 20px; }
 
-.is-pinged .ws-dot::after { animation: ping 900ms var(--ease-out); }
-
-@keyframes ping { from { opacity: 0.9; } to { opacity: 0; transform: scale(3.4); } }
-
-.ws-spec {
-  position: absolute;
-  bottom: 22px;
-  left: var(--focus);
-  display: flex;
-  margin: 0;
-  border-radius: var(--r-md);
-  translate: -50% 0;
-  background: linear-gradient(180deg, rgba(34, 37, 45, 0.72), rgba(16, 18, 23, 0.72));
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13), inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 40px -18px #000;
-  white-space: nowrap;
+.pane {
+  padding: 18px;
+  background: var(--pane);
+  -webkit-backdrop-filter: blur(30px) saturate(165%);
+  backdrop-filter: blur(30px) saturate(165%);
+  box-shadow: inset 0 1px 0 rgba(226, 233, 255, 0.1), inset 0 0 30px rgba(170, 186, 244, 0.035), var(--lift);
 }
 
-.ws-spec > div { min-width: 104px; padding: 9px 18px 10px; }
-.ws-spec > div + div { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.07); }
+.pane::before { opacity: 1; }
 
-/* Nejdelší kombinace je Bottle green T-shirt: šířka se při změně barvy nehýbe. */
-.ws-spec > div:first-child { min-width: 184px; }
+.pane-garment { --cx: 84%; --cy: 10%; }
+.pane-color { --cx: 10%; --cy: 100%; }
+.pane-art { --cx: 20%; --cy: 0%; }
+.pane-width { --cx: 90%; --cy: 90%; }
 
-.ws-spec dt { color: var(--c-text-3); font-size: var(--fs-xs); }
-.ws-spec dd { margin: 0; font-size: var(--fs-sm); font-weight: 550; font-variant-numeric: tabular-nums; }
+.pane-title { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 13px; font-size: var(--fs-md); font-weight: 550; letter-spacing: -0.005em; }
+.pane-value { color: var(--c-text-2); font-size: var(--fs-sm); font-weight: 450; }
+.pane-note { margin: 12px 2px 0; color: var(--c-text-3); font-size: var(--fs-sm); line-height: 1.45; overflow-wrap: anywhere; text-wrap: balance; }
+.pane-note.is-error { color: var(--c-danger); }
 
-/* ---------- Panel s ovládáním ---------- */
+/* Přepínače: zapuštěná dráha, vybraná volba je světlejší sklo s modrou hranou. */
+.stage .seg { --seg-radius: 9px; padding: 4px; border-radius: 13px; background: var(--well); box-shadow: inset 0 0 0 1px rgba(190, 203, 255, 0.06), inset 0 2px 6px rgba(0, 0, 0, 0.42); }
 
-.ws-panel {
-  z-index: 2;
-  display: flex;
-  grid-row: 1;
-  grid-column: 1;
-  flex-direction: column;
-  margin: 14px 0 14px 14px;
-  border-radius: 24px;
-  background: linear-gradient(180deg, rgba(42, 46, 56, 0.62), rgba(20, 22, 28, 0.66));
-  -webkit-backdrop-filter: blur(34px) saturate(170%);
-  backdrop-filter: blur(34px) saturate(170%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-    24px 24px 60px -30px #000;
+.stage .seg-indicator {
+  background: linear-gradient(170deg, rgba(168, 184, 255, 0.34), rgba(118, 136, 220, 0.2));
+  box-shadow: inset 0 1px 0 rgba(232, 238, 255, 0.34), inset 0 0 0 1px rgba(168, 184, 255, 0.36), 0 8px 18px -8px rgba(2, 4, 10, 0.9);
 }
 
-.ws-intro { padding: 22px 22px 20px; }
-.ws-intro h2 { font-size: var(--fs-lg); letter-spacing: -0.02em; }
-.ws-intro p { margin-top: 2px; color: var(--c-text-2); font-size: var(--fs-md); }
+.stage .seg-option { min-height: 40px; border-radius: 9px; transition: color var(--d-base) var(--ease-out), scale var(--d-base) var(--ease-out); }
+.stage .seg label:active .seg-option { scale: 0.97; }
 
-/* Dvě skupiny: nejdřív oblečení, pak potisk. */
-.ws-group {
-  display: grid;
-  gap: 22px;
-  padding: 20px 22px 22px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
-
-.ws-label { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; font-size: var(--fs-md); font-weight: 500; }
-
-.ws-value { color: var(--c-text-2); font-size: var(--fs-sm); font-weight: 450; font-variant-numeric: tabular-nums; }
-
-.ws-panel .seg { padding: 4px; background: rgba(4, 5, 7, 0.46); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 2px 6px rgba(0, 0, 0, 0.45); }
-
-.ws-panel .seg-indicator {
-  background: linear-gradient(180deg, rgba(150, 165, 235, 0.26), rgba(120, 134, 200, 0.12));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 0 1px rgba(160, 175, 255, 0.24), 0 6px 18px -8px rgba(0, 0, 0, 0.9);
-}
-
-.ws-panel .seg-option { min-height: 40px; }
-.ws-panel .seg label:active .seg-option { scale: 0.975; }
-.ws-panel .seg-option { transition: color var(--d-base) var(--ease-out), scale var(--d-base) var(--ease-spring); }
-
-.ws-cards { --seg-radius: 14px; border-radius: 18px; }
-
-.ws-card { flex-direction: column; gap: 5px; padding: 12px 8px 11px; }
+.cards .card-option { flex-direction: column; gap: 7px; padding: 14px 6px 12px; }
 
 /* Tenký světlý obrys drží i černý kus čitelný na tmavém skle. */
-.ws-thumb { width: 66px; height: 58px; overflow: visible; opacity: 0.66; filter: drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.75)) brightness(1.25); transition: opacity var(--d-base) var(--ease-out), transform 420ms var(--ease-spring); }
+.thumb { width: 84px; height: 76px; overflow: visible; opacity: 0.7; filter: drop-shadow(0 0 0.7px rgba(214, 223, 255, 0.85)) brightness(1.22); transition: opacity var(--d-base) var(--ease-out), transform 480ms var(--ease-spring); }
+.thumb .garment-fill { transition: fill var(--d-slow) var(--ease-out); }
+.cards label:hover .thumb { opacity: 0.95; transform: translateY(-2px); }
+.cards input:checked + .card-option .thumb { opacity: 1; }
 
-.ws-thumb .garment-fill { transition: fill var(--d-slow) var(--ease-out); }
-.ws-cards label:hover .ws-thumb { opacity: 0.9; transform: translateY(-2px); }
-.ws-cards input:checked + .ws-card .ws-thumb { opacity: 1; }
+/* Barvy jako vzorky látky. */
+.swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
-/* Barvy: kroužek kolem výběru se rozevře ze středu. */
-.hero-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.swatch { position: relative; display: block; }
+.swatch input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 
-.hero-swatch { position: relative; display: grid; place-items: center; height: 44px; }
-
-.hero-swatch input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-
-.swatch-dot {
+.swatch-chip {
   position: relative;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  display: block;
+  height: 46px;
+  border-radius: 10px;
   background:
-    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.34), transparent 46%),
-    radial-gradient(circle at 60% 88%, rgba(0, 0, 0, 0.34), transparent 58%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.2), transparent 42%, rgba(0, 0, 0, 0.32)),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.022) 0 1px, rgba(0, 0, 0, 0.03) 1px 2px),
     var(--swatch);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.17), 0 4px 10px -3px rgba(0, 0, 0, 0.8);
-  transition: transform 360ms var(--ease-spring);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 8px 14px -8px rgba(0, 0, 0, 0.9);
+  transition: transform 320ms var(--ease-out);
 }
 
-.swatch-dot::after {
+/* Rámeček výběru se na vzorek usadí zvenku. */
+.swatch-chip::after {
   content: '';
   position: absolute;
-  inset: -6px;
-  border: 1.5px solid var(--c-accent);
-  border-radius: 50%;
+  inset: -4px;
+  border: 2px solid #a9b7ff;
+  border-radius: 13px;
   opacity: 0;
-  transform: scale(0.72);
-  transition: transform 420ms var(--ease-spring), opacity var(--d-base) var(--ease-out);
+  transform: scale(1.1);
+  transition: transform 380ms var(--ease-glide), opacity var(--d-base) var(--ease-out);
 }
 
-.hero-swatch:hover .swatch-dot { transform: scale(1.09); }
-.hero-swatch:active .swatch-dot { transform: scale(0.94); }
-.hero-swatch:hover .swatch-dot::after { opacity: 0.35; transform: scale(0.92); }
-.hero-swatch input:checked + .swatch-dot::after { opacity: 1; transform: none; }
-.hero-swatch input:focus-visible + .swatch-dot { outline: 2px solid var(--c-accent); outline-offset: 7px; }
+.swatch:hover .swatch-chip { transform: translateY(-2px); }
+.swatch:active .swatch-chip { transform: scale(0.97); }
+.swatch input:checked + .swatch-chip::after { opacity: 1; transform: none; }
+.swatch input:checked + .swatch-chip { transform: none; }
+.swatch input:focus-visible + .swatch-chip { outline: 2px solid #fff; outline-offset: 5px; }
 
-/* Posuvník: --p je poloha 0 až 1, jezdec má 24 px. */
-.ws-slider { --p: 0.5; --at: calc(12px + (100% - 24px) * var(--p)); }
+/* Vlastní potisk */
+.art { display: flex; align-items: center; gap: 13px; }
 
-.range { display: block; width: 100%; height: 32px; margin: 0; appearance: none; background: none; cursor: pointer; }
+.art-thumb { display: grid; flex: none; place-items: center; width: 60px; height: 60px; overflow: hidden; border-radius: var(--r-ctl); background: repeating-conic-gradient(rgba(190, 203, 255, 0.09) 0 25%, rgba(8, 10, 16, 0.5) 0 50%) 0 0 / 12px 12px; box-shadow: inset 0 0 0 1px rgba(190, 203, 255, 0.11); }
+.art-thumb img { width: 52px; height: 52px; object-fit: contain; }
 
+.art-text { display: flex; flex-direction: column; min-width: 0; font-size: var(--fs-sm); color: var(--c-text-2); }
+.art-text strong { overflow: hidden; color: var(--c-text); font-size: var(--fs-md); font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+
+.art-actions { display: flex; gap: 6px; margin-top: 14px; }
+.btn-art { flex: 1; min-height: 42px; }
+.btn-quiet { min-height: 42px; }
+#art-file:focus-visible + .btn-art { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* Šířka potisku */
+.readout { display: flex; align-items: baseline; gap: 5px; margin: -2px 2px 8px; }
+.readout output { font-size: 2.5rem; font-weight: 500; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.readout span { color: var(--c-text-2); font-size: var(--fs-base); font-weight: 500; }
+.readout small { margin-left: auto; color: var(--c-text-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+
+/* --p je poloha 0 až 1, jezdec má 26 px. */
+.slider { --p: 0.5; --at: calc(13px + (100% - 26px) * var(--p)); }
+
+.range { display: block; width: 100%; height: 36px; margin: 0; appearance: none; background: none; cursor: pointer; }
 .range:focus-visible { outline: none; }
 
 .range::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 3px;
-  background:
-    linear-gradient(90deg, #6f82e6, #a3b0ff) 0 0 / var(--at) 100% no-repeat,
-    rgba(4, 5, 7, 0.6);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #6d84f5, #b0a4ff) 0 0 / var(--at) 100% no-repeat, var(--well);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(190, 203, 255, 0.07);
 }
 
-.range::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(4, 5, 7, 0.6); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06); }
-.range::-moz-range-progress { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6f82e6, #a3b0ff); }
+.range::-moz-range-track { height: 8px; border-radius: 4px; background: var(--well); box-shadow: 0 0 0 1px rgba(190, 203, 255, 0.07); }
+.range::-moz-range-progress { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #6d84f5, #b0a4ff); }
 
 .range::-webkit-slider-thumb {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   margin-top: -9px;
   appearance: none;
   border: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle, #a9b6ff 0 3px, transparent 3.6px), linear-gradient(180deg, #4a505f, #23262e);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 5px 14px -2px rgba(0, 0, 0, 0.85), 0 0 0 0 rgba(139, 157, 255, 0);
-  transition: transform 300ms var(--ease-spring), box-shadow var(--d-base) var(--ease-out);
+  border-radius: 9px;
+  background: linear-gradient(90deg, transparent 10px, rgba(20, 26, 48, 0.55) 10px 11px, transparent 11px 15px, rgba(20, 26, 48, 0.55) 15px 16px, transparent 16px) center / 100% 10px no-repeat, linear-gradient(180deg, #dfe5ff, #a4b0e6);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 14px -3px rgba(2, 4, 10, 0.9), 0 0 0 0 rgba(152, 168, 255, 0);
+  transition: box-shadow var(--d-base) var(--ease-out);
 }
 
-.range::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
-  border: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle, #a9b6ff 0 3px, transparent 3.6px), linear-gradient(180deg, #4a505f, #23262e);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 5px 14px -2px rgba(0, 0, 0, 0.85);
+.range::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 9px; background: linear-gradient(180deg, #dfe5ff, #a4b0e6); box-shadow: inset 0 1px 0 #fff, 0 6px 14px -3px rgba(2, 4, 10, 0.9); }
+
+.range:hover::-webkit-slider-thumb { box-shadow: inset 0 1px 0 #fff, 0 6px 14px -3px rgba(2, 4, 10, 0.9), 0 0 0 4px rgba(152, 168, 255, 0.2); }
+.range:active::-webkit-slider-thumb { box-shadow: inset 0 1px 0 #fff, 0 6px 14px -3px rgba(2, 4, 10, 0.9), 0 0 0 7px rgba(152, 168, 255, 0.28); }
+.range:focus-visible::-webkit-slider-thumb { outline: 2px solid #fff; outline-offset: 3px; }
+.range:focus-visible::-moz-range-thumb { outline: 2px solid #fff; outline-offset: 3px; }
+
+.ticks { display: flex; justify-content: space-between; margin: -3px 12.5px 2px; }
+.ticks i { width: 1px; height: 5px; background: rgba(206, 217, 255, 0.34); }
+
+/* Odkaz do studia: tenčí sklo než ovládací panely, je to jen cesta dál. */
+.pane-link { --cx: 0%; display: flex; align-items: center; gap: 13px; padding: 13px; background: linear-gradient(158deg, rgba(124, 140, 184, 0.15), rgba(24, 29, 41, 0.3)); text-decoration: none; transition: background-color var(--d-base) var(--ease-out); }
+.pane-link:hover { background-color: rgba(128, 146, 214, 0.16); }
+.pane-link > span:last-child { display: flex; flex-direction: column; color: var(--c-text-2); font-size: var(--fs-sm); line-height: 1.4; }
+.pane-link strong { color: var(--c-text); font-size: var(--fs-md); font-weight: 550; }
+.pane-link .icon { transition: transform 420ms var(--ease-spring); }
+.pane-link:hover .icon { transform: scale(1.13); }
+
+/* Předek a záda přímo pod podiem: otáčí se tím, co je nad ním. */
+.dock { position: absolute; bottom: 64px; left: 50%; z-index: 3; display: flex; align-items: center; gap: 14px; padding: 7px 7px 7px 18px; translate: -50% 0; }
+.dock { --cx: 50%; --cy: 0%; }
+.dock-label { font-size: var(--fs-md); font-weight: 500; white-space: nowrap; }
+.dock .seg-option { min-width: 84px; min-height: 38px; }
+
+/* ---------- Puštění obrázku do ateliéru ---------- */
+
+.drop-note { position: absolute; top: 44%; left: 50%; z-index: 4; padding: 13px 20px; border-radius: var(--r-ctl); background: rgba(14, 18, 28, 0.92); box-shadow: inset 0 0 0 1.5px #98a8ff, var(--lift); font-weight: 550; white-space: nowrap; opacity: 0; translate: -50% 8px; pointer-events: none; transition: opacity var(--d-base) var(--ease-out), translate var(--d-base) var(--ease-out); }
+
+.is-dropping .drop-note { opacity: 1; translate: -50% 0; }
+.is-dropping .garment-float { opacity: 0.55; }
+.garment-float { transition: opacity var(--d-base) var(--ease-out); }
+.is-dropping .pane-art::before { background: #98a8ff; }
+
+/* ---------- Příchod: rozsvítí se světla, vyjede podium, připlují panely ---------- */
+
+.env-wall { animation: lights 1800ms var(--ease-out) 250ms backwards; }
+.env-key-blue { animation: lights 1600ms var(--ease-out) 500ms backwards; }
+.env-key-violet { animation: lights 1600ms var(--ease-out) 720ms backwards; }
+.env-halo { animation: lights 1800ms var(--ease-out) 850ms backwards; }
+.podium { animation: podium-in 1300ms var(--ease-out) 420ms backwards; }
+.garment-tilt { animation: garment-in 1400ms var(--ease-out) 560ms backwards; }
+.hero-guides { animation: lights 700ms var(--ease-out) 1650ms backwards; }
+
+.col .pane,
+.dock { animation: pane-in 1100ms var(--ease-out) calc(820ms + var(--n, 0) * 95ms) backwards; }
+.col-left .pane { --from: -46px; }
+.col-right .pane { --from: 46px; }
+.pane-art { --n: 1; }
+.pane-color { --n: 2; }
+.pane-width { --n: 3; }
+.pane-link { --n: 4; }
+.dock { --n: 5; --from: 0px; }
+
+@keyframes lights { from { opacity: 0; } }
+@keyframes podium-in { from { opacity: 0; transform: translateY(46px); } }
+@keyframes garment-in { from { opacity: 0; transform: translateY(-44px) rotateY(-16deg) scale(0.97); } }
+@keyframes pane-in { from { opacity: 0; transform: translate3d(var(--from), 18px, 0) scale(0.97); } }
+
+/* ---------- Nižší notebooky ---------- */
+
+@media (min-width: 961px) and (max-height: 860px) {
+  .stage { height: 664px; }
+  .col-left { padding-top: 46px; }
+  .col-right { padding-top: 0; }
+  .col { gap: 11px; }
+  .pane { padding: 15px; }
+  .pane-title { margin-bottom: 10px; }
+  .thumb { width: 70px; height: 62px; }
+  .cards .card-option { padding: 11px 6px 9px; }
+  .pane-link { padding: 11px; }
 }
 
-.range:hover::-webkit-slider-thumb { transform: scale(1.07); }
+@media (min-width: 961px) and (max-width: 1240px) { .stage { --side: 262px; } }
 
-.range:active::-webkit-slider-thumb,
-.range:focus-visible::-webkit-slider-thumb { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.15), 0 5px 14px -2px rgba(0, 0, 0, 0.85), 0 0 0 6px rgba(139, 157, 255, 0.24); }
-
-.range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--c-accent); outline-offset: 2px; }
-.range:focus-visible::-moz-range-thumb { outline: 2px solid var(--c-accent); outline-offset: 2px; }
-
-/* Dílky po 5 cm, zarovnané na střed jezdce. */
-.ws-ticks {
-  display: flex;
-  justify-content: space-between;
-  margin: -2px 11.5px 0;
+@media (min-width: 961px) and (max-width: 1120px) {
+  .stage { --side: 234px; }
+  .podium { scale: 0.82; transform-origin: bottom; }
 }
 
-.ws-ticks i { width: 1px; height: 5px; background: rgba(255, 255, 255, 0.28); }
+/* ---------- Tablet a mobil: ateliér nahoře, všechny volby hned pod ním ---------- */
 
-.ws-hint { margin-top: 9px; color: var(--c-text-2); font-size: var(--fs-sm); }
+@media (max-width: 960px) {
+  .scene-env { --horizon: 190px; }
+  .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(760px, 100% - 2 * var(--gutter)); height: auto; margin-top: 12px; padding-bottom: 48px; }
+  .stage-view { position: relative; inset: auto; grid-column: 1 / -1; height: min(74vw, 560px); margin-bottom: 30px; }
+  .garment-float { bottom: 58px; width: min(68vw, 500px); }
+  .podium { bottom: -14px; scale: 0.74; transform-origin: bottom; }
+  .env-halo { bottom: -60px; scale: 0.8; }
 
-.ws-next { margin-top: auto; padding: 18px 22px 22px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); }
-.ws-next .btn { width: 100%; min-height: 44px; }
-.ws-next p { margin-top: 10px; color: var(--c-text-3); font-size: var(--fs-sm); line-height: 1.45; }
+  /* Sloupce se rozpustí a panely se poskládají do mřížky podle pořadí kroků. */
+  .col { display: contents; }
+  .dock { position: relative; bottom: auto; left: auto; grid-column: 1 / -1; order: 1; justify-self: center; margin-top: -42px; translate: none; }
+  .pane-garment { order: 2; }
+  .pane-art { order: 3; }
+  .pane-color { order: 4; }
+  .pane-width { order: 5; }
+  .pane-link { order: 6; grid-column: 1 / -1; }
+  .col .pane { --from: 0px; }
 
-/* ---------- Příchod: ateliér se zvedne a rozsvítí ---------- */
-
-.ws-frame { animation: ws-rise 1300ms var(--ease-out) 300ms both; }
-.env-beam { animation: lights-on 1500ms var(--ease-out) 1050ms backwards; }
-.env-halo { animation: lights-on 1700ms var(--ease-out) 1250ms backwards; }
-.env-floor { animation: lights-on 1700ms var(--ease-out) 1250ms backwards; }
-.ws-view { animation: lit 1500ms var(--ease-out) 950ms backwards; }
-.ws-panel > * { animation: panel-in 800ms var(--ease-out) calc(750ms + var(--n, 0) * 90ms) backwards; }
-.ws-panel > :nth-child(2) { --n: 1; }
-.ws-panel > :nth-child(3) { --n: 2; }
-.ws-panel > :nth-child(4) { --n: 3; }
-
-@keyframes ws-rise { from { opacity: 0; transform: perspective(1600px) translateY(70px) rotateX(9deg) scale(0.965); } }
-@keyframes lights-on { from { opacity: 0; } }
-@keyframes lit { from { opacity: 0.25; transform: translateY(14px); } }
-@keyframes panel-in { from { opacity: 0; transform: translateY(12px); } }
-
-/* ---------- Tablet a mobil: ateliér nahoře, panel pod ním ---------- */
-
-@media (max-width: 1100px) {
-  .ws-frame { --panel: 312px; }
-  .ws { min-height: 680px; }
-  .ws-view { top: 0; bottom: auto; width: calc(100% - var(--panel) - 56px); margin-top: 68px; }
+  /* Podlaha patří pod oblečení, ne až pod panely. */
+  .env-floor { display: none; }
+  .env-wall { -webkit-mask: none; mask: none; background: radial-gradient(70vw 520px at 50% 620px, rgba(62, 74, 108, 0.55), transparent 100%); }
+  .env-key { inset: 0 0 auto !important; height: 1000px; }
 }
 
-@media (max-width: 860px) {
-  .ws-frame { --panel: 0px; padding: 6px; border-radius: 30px; }
-  .ws { display: block; min-height: 0; border-radius: 25px; }
+@media (max-width: 640px) {
+  .stage { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .stage-view { height: clamp(250px, 40svh, 380px); margin-bottom: 16px; }
+  .garment-float { bottom: 34px; width: clamp(250px, 40svh, 380px); max-width: 92vw; }
+  .podium { bottom: -26px; scale: 0.5; }
+  .env-halo { scale: 0.55; transform-origin: bottom; }
+  .dock { width: 100%; margin-top: -30px; padding-left: 15px; }
+  .dock .seg { flex: 1; }
+  .dock .seg label { flex: 1; }
 
-  /* Ateliér zůstává při nastavování nahoře, aby každá změna byla vidět. */
-  .ws-stage { position: sticky; top: 72px; z-index: 3; height: min(104vw, 52svh, 560px); min-height: 300px; border-radius: 25px 25px 0 0; overflow: clip; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.09), 0 18px 24px -16px #000; }
-  .ws-view { top: 30px; bottom: 30px; width: auto; max-width: 92%; margin: 0; }
-  .ws-top { top: 14px; right: 16px; left: 16px; }
-  .ws-spec { display: none; }
+  /* Všechno, co mění náhled, se s ním vejde na jednu obrazovku. */
+  .pane { padding: 12px 13px; border-radius: 16px; }
+  .pane-title { margin-bottom: 9px; }
+  .pane-garment { padding: 7px; }
+  .pane-garment .pane-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); }
+  .pane-width .pane-title { margin-bottom: 2px; }
+  .pane-width .pane-value { display: none; }
+  .readout { position: absolute; top: 11px; right: 13px; margin: 0; }
+  .readout output { font-size: 1.1875rem; letter-spacing: -0.02em; }
+  .readout span { font-size: var(--fs-md); }
+  .readout small { order: -1; margin: 0 10px 0 0; }
 
-  .ws-panel { margin: 0; border-radius: 0; background: linear-gradient(180deg, #16181e, #101216); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
-  .ws-panel::before { display: none; }
-  .ws-intro { display: none; }
-  .ws-group,
-  .ws-next { padding-inline: 18px; }
+  /* Na mobilu stačí název střihu, samotné oblečení je vidět nad panelem. */
+  .cards .card-option { flex-direction: row; gap: 10px; min-height: 44px; padding: 2px 8px; }
+  .thumb { width: 36px; height: 34px; }
+  .swatches { grid-template-columns: repeat(6, 1fr); gap: 7px; }
+  .swatch-chip { height: 42px; }
+  .pane-color { order: 3; }
+  .pane-width { order: 4; }
+  .pane-art { order: 5; }
 }
 
-/* Na šířku položený telefon: přichycený ateliér by zabral celou obrazovku. */
-@media (max-width: 860px) and (max-height: 560px) {
-  .ws-stage { position: relative; top: 0; height: 300px; }
-}
-
-@media (min-width: 560px) and (max-width: 860px) {
-  .ws-panel { display: grid; grid-template-columns: 1fr 1fr; }
-  .ws-group + .ws-group { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.07); }
-  .ws-next { display: flex; grid-column: 1 / -1; align-items: center; gap: 18px; }
-  .ws-next .btn { flex: none; width: auto; }
-  .ws-next p { margin: 0; }
-}
-
-/* Nižší notebooky: celá ukázka se vejde pod navigaci. */
-@media (min-width: 861px) and (max-height: 880px) {
-  .ws { min-height: 636px; }
-  .ws-view { bottom: 92px; }
-  .ws-intro { padding-block: 16px 14px; }
-  .ws-group { gap: 15px; padding-block: 15px 16px; }
-  .ws-label { margin-bottom: 7px; }
-  .ws-card { gap: 3px; padding-block: 9px 8px; }
-  .ws-thumb { width: 56px; height: 48px; }
-  .hero-swatch { height: 42px; }
-  .ws-panel .seg-grid:not(.ws-cards) .seg-option { min-height: 36px; }
-  .ws-hint { margin-top: 6px; }
-  .ws-next { padding-block: 14px 16px; }
-}
+/* ---------- Omezený pohyb ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .ws-frame, .env-beam, .env-halo, .env-floor, .ws-view, .ws-panel > *,
-  .is-visible .garment-float, .is-visible .garment-shadow,
-  .is-pinged .ws-dot::after { animation: none; }
-  .ws-frame,
+  .scene-env span, .env-halo, .podium, .garment-tilt, .hero-guides, .col .pane, .dock,
+  .is-visible .garment-float, .is-visible .podium-pool { animation: none; }
+  .scene, .podium-ticks, .garment-float, .drop-note,
   .hero-garment .garment-fill, .hero-garment .garment-line, .hero-garment .garment-cord,
-  .ws-thumb, .ws-thumb .garment-fill, .swatch-dot, .swatch-dot::after,
-  .ws-panel .seg-option, .range::-webkit-slider-thumb { transition: none; }
+  .thumb, .thumb .garment-fill, .swatch-chip, .swatch-chip::after,
+  .stage .seg-option, .pane-link, .pane-link .icon, .range::-webkit-slider-thumb { transition: none; }
 }
