@@ -4,13 +4,14 @@ pub mod triposr;
 
 use crate::models::Store;
 use crate::{Error, Result};
+use ort::environment::Environment;
 use ort::session::Session;
 use ort::session::builder::GraphOptimizationLevel;
 use ort::value::Tensor;
 use std::path::Path;
 use std::sync::OnceLock;
 
-static RUNTIME: OnceLock<std::result::Result<(), String>> = OnceLock::new();
+static RUNTIME: OnceLock<std::result::Result<Environment, String>> = OnceLock::new();
 
 fn fail(e: impl std::fmt::Display) -> Error {
     Error::Inference(e.to_string())
@@ -22,16 +23,20 @@ pub fn start_runtime(store: &Store, _cuda: bool) -> Result<()> {
     RUNTIME
         .get_or_init(|| {
             let env = ort::init_from(&path).map_err(|e| format!("cannot load {}: {e}", path.display()))?;
-            env.with_telemetry(false).commit();
-            Ok(())
+            env.with_telemetry(false).build().map_err(|e| e.to_string())
         })
-        .clone()
-        .map_err(Error::Inference)
+        .as_ref()
+        .map(|_| ())
+        .map_err(|e| Error::Inference(e.clone()))
 }
 
 pub fn session(model: &Path, cuda: bool) -> Result<Session> {
+    let env = RUNTIME
+        .get()
+        .and_then(|r| r.as_ref().ok())
+        .ok_or_else(|| fail("the runtime was not started"))?;
     let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).div_ceil(2).max(2);
-    let mut b = Session::builder()
+    let mut b = Session::builder(env)
         .map_err(fail)?
         .with_optimization_level(GraphOptimizationLevel::All)
         .map_err(fail)?
