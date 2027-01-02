@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "_template",
+  "version": "1.0.0",
+  "description": "What the pack makes",
+  "compatible_models": [],
+  "tier": "free",
+  "presets": {
+    "my-product": {
+      "description": "One sentence for the AI model",
+      "height_mm": 80,
+      "triangles": 60000,
+      "smooth": 2,
+      "max_parts": 1,
+      "width_to_height": [0.5, 2.0],
+      "limits": { "min_wall_mm": 1.2, "overhang_deg": 45, "bed_mm": [220, 220, 250] }
+    }
+  }
+}

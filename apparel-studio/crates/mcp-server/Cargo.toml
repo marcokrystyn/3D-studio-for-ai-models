@@ -1,0 +1,18 @@
+[package]
+name = "apparel-mcp"
+description = "MCP server with five tools and schemas on demand"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+apparel-service = { path = "../studio" }
+rmcp = { version = "3", default-features = false, features = ["server", "transport-io"] }
+serde.workspace = true
+serde_json.workspace = true
+tokio = { version = "1", features = ["rt", "io-std", "io-util", "macros"] }
+
+[dev-dependencies]
+rmcp = { version = "3", default-features = false, features = ["client"] }

@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "apparel-core",
+  "version": "1.0.0",
+  "description": "From a picture or a drawing in code to a model ready for the printer",
+  "compatible_models": ["triposr", "triposr-int8"],
+  "tier": "free",
+  "presets": {
+    "default": {
+      "description": "Any single object from a picture, 80 mm tall",
+      "height_mm": 80
+    },
+    "draft": {
+      "description": "Small and light model for a quick look",
+      "height_mm": 50,
+      "triangles": 15000
+    },
+    "scad": {
+      "description": "Exact parametric part from OpenSCAD code in options.script, needs OpenSCAD installed",
+      "source": "scad",
+      "smooth": 0,
+      "triangles": 200000
+    }
+  }
+}

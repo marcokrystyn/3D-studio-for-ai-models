@@ -1,0 +1,76 @@
+name: Apparel Studio release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: ""
+          - os: macos-latest
+            args: --target universal-apple-darwin
+          - os: ubuntu-22.04
+            args: ""
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag must match the version of the application
+        shell: bash
+        run: test "v$(node -p "require('./apparel-studio/apps/desktop/src-tauri/tauri.conf.json').version")" = "$GITHUB_REF_NAME"
+      - shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          if [ "$RUNNER_OS" = macOS ]; then rustup target add x86_64-apple-darwin aarch64-apple-darwin; fi
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+      # Without the keys the installers are still built, only unsigned and
+      # without automatic updates (docs/BUILD.md).
+      - name: Turn on what there are keys for
+        shell: bash
+        env:
+          UPDATER: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          APPLE: ${{ secrets.APPLE_CERTIFICATE }}
+        run: |
+          on=false; [ -n "$UPDATER" ] && on=true
+          echo "{\"bundle\":{\"createUpdaterArtifacts\":$on}}" > "$RUNNER_TEMP/release.json"
+          echo "UPDATER_JSON=$on" >> "$GITHUB_ENV"
+          echo "RELEASE_CONFIG=$RUNNER_TEMP/release.json" >> "$GITHUB_ENV"
+          [ -n "$APPLE" ] || echo "::warning::No certificates, the installers are not signed"
+      - name: Apple certificate
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          [ -n "$APPLE_CERTIFICATE" ] || exit 0
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            { echo "$name<<END_OF_VALUE"; printf '%s\n' "${!name}"; echo END_OF_VALUE; } >> "$GITHUB_ENV"
+          done
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPAREL_STUDIO_PUBLIC_KEY: ${{ vars.APPAREL_STUDIO_PUBLIC_KEY }}
+          APPAREL_STUDIO_UPDATER_KEY: ${{ vars.APPAREL_STUDIO_UPDATER_KEY }}
+        with:
+          projectPath: apparel-studio/apps/desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: Apparel Studio ${{ github.ref_name }}
+          releaseDraft: true
+          includeUpdaterJson: ${{ env.UPDATER_JSON }}
+          args: ${{ matrix.args }} --config ${{ env.RELEASE_CONFIG }}

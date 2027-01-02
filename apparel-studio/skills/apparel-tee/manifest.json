@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "apparel-tee",
+  "version": "1.0.0",
+  "description": "T-shirts: from a picture or from a real pattern",
+  "compatible_models": ["triposr", "triposr-int8"],
+  "tier": "free",
+  "presets": {
+    "tee": {
+      "description": "T-shirt from a picture, 120 mm tall",
+      "height_mm": 120,
+      "triangles": 80000,
+      "max_parts": 1,
+      "width_to_height": [0.6, 1.7]
+    },
+    "tee-pattern": {
+      "description": "T-shirt from a sewn pattern on an invisible body, no picture needed. options.cut: regular, oversized, slim, cropped, vneck",
+      "source": "garment",
+      "height_mm": 120,
+      "triangles": 120000,
+      "smooth": 0,
+      "wall_mm": 1.6,
+      "max_parts": 1,
+      "width_to_height": [0.6, 1.7]
+    }
+  }
+}

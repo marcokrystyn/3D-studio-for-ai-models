@@ -1,0 +1,158 @@
+{
+  "models": [
+    {
+      "id": "triposr",
+      "name": "TripoSR",
+      "backend": "triposr",
+      "tier": "balanced",
+      "quality": 20,
+      "license": "MIT",
+      "source": "https://huggingface.co/stabilityai/TripoSR",
+      "vram_mb": 6000,
+      "ram_mb": 7500,
+      "files": [
+        {
+          "name": "triposr_encoder.onnx",
+          "url": "https://huggingface.co/fernandotonon/QtMeshEditor-triposr-onnx/resolve/01b2f1add36601f964a89fd8a3159919ced4aa40/triposr_encoder.onnx",
+          "sha256": "652b9bfe8851d6631b1e5a4532fa89fe9654086c0589c560b2bfc60cc5344bd7",
+          "size": 1677978304
+        },
+        {
+          "name": "triposr_decoder.onnx",
+          "url": "https://huggingface.co/fernandotonon/QtMeshEditor-triposr-onnx/resolve/01b2f1add36601f964a89fd8a3159919ced4aa40/triposr_decoder.onnx",
+          "sha256": "68ab06fb5ed4646c6dc15293ec83de62ba11d50294030795e860bea96cd81706",
+          "size": 180692
+        }
+      ]
+    },
+    {
+      "id": "triposr-int8",
+      "name": "TripoSR, smaller",
+      "backend": "triposr",
+      "tier": "fast",
+      "quality": 10,
+      "license": "MIT",
+      "source": "https://huggingface.co/stabilityai/TripoSR",
+      "vram_mb": 2000,
+      "ram_mb": 4000,
+      "files": [
+        {
+          "name": "triposr_encoder_int8.onnx",
+          "url": "https://huggingface.co/fernandotonon/QtMeshEditor-triposr-onnx/resolve/01b2f1add36601f964a89fd8a3159919ced4aa40/triposr_encoder_int8.onnx",
+          "sha256": "0439dd35121fde195e73f93b0d81113be67ef9c1caa1db6498ae6c16e12fe089",
+          "size": 436065556
+        },
+        {
+          "name": "triposr_decoder.onnx",
+          "url": "https://huggingface.co/fernandotonon/QtMeshEditor-triposr-onnx/resolve/01b2f1add36601f964a89fd8a3159919ced4aa40/triposr_decoder.onnx",
+          "sha256": "68ab06fb5ed4646c6dc15293ec83de62ba11d50294030795e860bea96cd81706",
+          "size": 180692
+        }
+      ]
+    },
+    {
+      "id": "hunyuan3d-mini",
+      "name": "Hunyuan3D-2 mini",
+      "backend": "hunyuan",
+      "tier": "balanced",
+      "quality": 30,
+      "license": "Tencent Hunyuan 3D 2.0 Community License",
+      "source": "https://huggingface.co/tencent/Hunyuan3D-2mini",
+      "vram_mb": 7000,
+      "ram_mb": 16000,
+      "blocked": "the licence does not apply in the European Union, the United Kingdom and South Korea, and forbids using the model or its results there",
+      "files": [
+        {
+          "name": "hunyuan3d-dit-v2-mini.fp16.safetensors",
+          "url": "https://huggingface.co/tencent/Hunyuan3D-2mini/resolve/f90a0f7df7d5e6f71109cf333f6a95a0ae3194a6/hunyuan3d-dit-v2-mini/model.fp16.safetensors",
+          "sha256": "3cc66f3bea33e4062b7dbc875ffe1d70c4888914aec3e91b60f94e9bd01b522b",
+          "size": 3819958234
+        },
+        {
+          "name": "hunyuan3d-vae-v2-mini.fp16.safetensors",
+          "url": "https://huggingface.co/tencent/Hunyuan3D-2mini/resolve/f90a0f7df7d5e6f71109cf333f6a95a0ae3194a6/hunyuan3d-vae-v2-mini/model.fp16.safetensors",
+          "sha256": "64592fce41fe71505e533a24d7a7d573f1bfa2c62de974ce2af0490b65220913",
+          "size": 428455666
+        }
+      ]
+    },
+    {
+      "id": "trellis",
+      "name": "TRELLIS",
+      "backend": "trellis",
+      "tier": "quality",
+      "quality": 40,
+      "license": "MIT",
+      "source": "https://huggingface.co/microsoft/TRELLIS-image-large",
+      "vram_mb": 16000,
+      "ram_mb": 32000,
+      "blocked": "needs an NVIDIA GPU with 16 GB and sparse CUDA operators that ONNX Runtime does not have, a Python sidecar is planned",
+      "files": [
+        {
+          "name": "ss_flow_img_dit_L_16l8_fp16.safetensors",
+          "url": "https://huggingface.co/microsoft/TRELLIS-image-large/resolve/25e0d31ffbebe4b5a97464dd851910efc3002d96/ckpts/ss_flow_img_dit_L_16l8_fp16.safetensors",
+          "sha256": "96dc6bfd4136fd950af564dd16b4ae533c9ba6af8f26c670646b2a9f2789b1db",
+          "size": 1130770840
+        },
+        {
+          "name": "ss_dec_conv3d_16l8_fp16.safetensors",
+          "url": "https://huggingface.co/microsoft/TRELLIS-image-large/resolve/25e0d31ffbebe4b5a97464dd851910efc3002d96/ckpts/ss_dec_conv3d_16l8_fp16.safetensors",
+          "sha256": "1c76d4a40519aa2d711cc263a8404105231ac26db31d946bed48b84fee79009a",
+          "size": 147591972
+        },
+        {
+          "name": "slat_flow_img_dit_L_64l8p2_fp16.safetensors",
+          "url": "https://huggingface.co/microsoft/TRELLIS-image-large/resolve/25e0d31ffbebe4b5a97464dd851910efc3002d96/ckpts/slat_flow_img_dit_L_64l8p2_fp16.safetensors",
+          "sha256": "693fb2a58ad497bd222007301eeec49d14d60f8c12d2f2f00c221fa747b4c66c",
+          "size": 1203755136
+        },
+        {
+          "name": "slat_dec_mesh_swin8_B_64l8m256c_fp16.safetensors",
+          "url": "https://huggingface.co/microsoft/TRELLIS-image-large/resolve/25e0d31ffbebe4b5a97464dd851910efc3002d96/ckpts/slat_dec_mesh_swin8_B_64l8m256c_fp16.safetensors",
+          "sha256": "3e87aba94b5786407eb06d0502c1ed0885a0027a3f2b8537bfe15b0a92c01859",
+          "size": 181903412
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "name": "u2net.onnx",
+      "url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx",
+      "sha256": "8d10d2f3bb75ae3b6d527c77944fc5e7dcd94b29809d47a739a7a728a912b491",
+      "size": 175997641
+    }
+  ],
+  "runtime": [
+    {
+      "system": "windows-x86_64",
+      "archive": {
+        "name": "onnxruntime-win-x64-1.32.0.zip",
+        "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-win-x64-1.32.0.zip",
+        "sha256": "aaa1d04fcf86bd31e84b90bc0cbde80e632bd0720dcc5d8ba05c4fe45c09d127",
+        "size": 96945131
+      },
+      "library": "onnxruntime-win-x64-1.32.0/lib/onnxruntime.dll"
+    },
+    {
+      "system": "macos-aarch64",
+      "archive": {
+        "name": "onnxruntime-osx-arm64-1.32.0.tgz",
+        "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-osx-arm64-1.32.0.tgz",
+        "sha256": "8ddca23f532b9d4fbb279ba9b08dab6c0ac94fdc9aec2eb44a1db7049216c043",
+        "size": 38721388
+      },
+      "library": "onnxruntime-osx-arm64-1.32.0/lib/libonnxruntime.1.32.0.dylib"
+    },
+    {
+      "system": "linux-x86_64",
+      "archive": {
+        "name": "onnxruntime-linux-x64-1.32.0.tgz",
+        "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/onnxruntime-linux-x64-1.32.0.tgz",
+        "sha256": "bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503",
+        "size": 13425244
+      },
+      "library": "onnxruntime-linux-x64-1.32.0/lib/libonnxruntime.so.1.32.0"
+    }
+  ]
+}
