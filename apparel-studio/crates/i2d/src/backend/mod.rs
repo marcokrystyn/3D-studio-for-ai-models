@@ -18,7 +18,7 @@ fn fail(e: impl std::fmt::Display) -> Error {
 }
 
 /// Loads the library once per process.
-pub fn start_runtime(store: &Store, _cuda: bool) -> Result<()> {
+pub fn start_runtime(store: &Store) -> Result<()> {
     let path = store.library()?;
     RUNTIME
         .get_or_init(|| {

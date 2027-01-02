@@ -292,7 +292,7 @@ pub fn install(zip: &Path, dir: &Path) -> Result<Pack> {
         for i in 0..z.len() {
             let mut f = z.by_index(i).map_err(|e| bad(e.to_string()))?;
             // Refuses paths that lead out of the folder.
-            let name = f.enclosed_name().ok_or_else(|| bad(format!("unsafe path `{}`", f.name())))?;
+            let name = f.enclosed_name().ok_or_else(|| bad(format!("entry {i} has an unsafe path")))?;
             total += f.size();
             if total > 50_000_000 || f.is_symlink() {
                 return Err(bad("the pack is too large or contains links".into()));

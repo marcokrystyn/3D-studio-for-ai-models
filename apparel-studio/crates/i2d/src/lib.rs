@@ -46,7 +46,7 @@ impl Default for Options {
 /// Runs a model on a picture. The mesh comes back raw: unitless, +Z up, facing -Y.
 pub fn run(store: &Store, model: &Model, picture: &Path, o: &Options, progress: &mut dyn FnMut(&str)) -> Result<Mesh> {
     store.ready(model)?;
-    backend::start_runtime(store, o.cuda)?;
+    backend::start_runtime(store)?;
     progress("background");
     let input = preprocess::prepare(store, picture)?;
     match model.backend.as_str() {

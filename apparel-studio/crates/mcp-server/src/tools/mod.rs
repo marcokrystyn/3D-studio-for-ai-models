@@ -179,8 +179,11 @@ struct Schema {
     tool_name: String,
 }
 
+fn text(v: &impl serde::Serialize) -> String {
+    serde_json::to_string(v).unwrap_or_else(|e| e.to_string())
+}
+
 pub fn call(s: &Studio, name: &str, a: Map<String, Value>) -> Result<String, String> {
-    let text = |v: &dyn erased::Json| v.text();
     match name {
         "generate_3d" => {
             let g: Generate = args(a, name)?;
@@ -224,16 +227,5 @@ pub fn call(s: &Studio, name: &str, a: Map<String, Value>) -> Result<String, Str
             }
         }
         _ => Err(format!("unknown tool `{name}`")),
-    }
-}
-
-mod erased {
-    pub trait Json {
-        fn text(&self) -> String;
-    }
-    impl<T: serde::Serialize> Json for T {
-        fn text(&self) -> String {
-            serde_json::to_string(self).unwrap_or_else(|e| e.to_string())
-        }
     }
 }
