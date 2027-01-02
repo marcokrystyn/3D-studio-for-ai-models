@@ -65,7 +65,9 @@ The library is a folder of JSON files instead of SQLite. Listing hundreds of mod
 | Command | Arguments | Result |
 | --- | --- | --- |
 | `generate_3d` | `imagePath?`, `preset`, `options?` | summary with `mesh_id`; event `generate-progress` |
+| `save_picture` | the bytes instead of the arguments: `invoke("save_picture", uint8Array)` | path for `imagePath` |
 | `refine_3d` | `meshId`, `instruction` | summary |
+| `preview_mesh` | `meshId` | `ArrayBuffer` with a GLB |
 | `validate_mesh` | `meshId`, `limits?` | report |
 | `export_mesh` | `meshId`, `format` (`stl`, `3mf`, `glb`, `obj`), `options?` | path |
 | `list_library` | | entries, newest first |

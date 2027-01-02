@@ -31,10 +31,12 @@ fn main() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(studio)
         .invoke_handler(tauri::generate_handler![
+            commands::save_picture,
             commands::generate_3d,
             commands::refine_3d,
             commands::validate_mesh,
             commands::export_mesh,
+            commands::preview_mesh,
             commands::list_library,
             commands::get_gpu_info,
             commands::get_models_status,

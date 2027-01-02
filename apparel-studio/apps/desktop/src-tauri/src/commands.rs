@@ -23,6 +23,32 @@ struct Download {
     total: u64,
 }
 
+/// Stores a picture from the interface, sent as raw bytes, and returns its path
+/// for `generate_3d`. The same picture always gets the same path.
+#[tauri::command]
+pub fn save_picture(s: App, request: tauri::ipc::Request) -> Result<PathBuf, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("the picture must be sent as raw bytes".into());
+    };
+    if bytes.is_empty() || bytes.len() > 40_000_000 {
+        return Err("the picture is empty or larger than 40 MB".into());
+    }
+    let path = s.home.join("cache").join(format!("{}.picture", library::digest(&[bytes])));
+    std::fs::write(&path, bytes).map_err(text)?;
+    Ok(path)
+}
+
+/// Bytes of a GLB for the preview, an `ArrayBuffer` on the other side.
+#[tauri::command(async)]
+pub fn preview_mesh(s: App, mesh_id: String) -> Result<tauri::ipc::Response, String> {
+    let (mesh, _) = s.library.load(&mesh_id).map_err(text)?;
+    let path = s.home.join("cache").join(format!("{mesh_id}.glb"));
+    studio::engine::export::write(&mesh, &path, Format::Glb, &Default::default()).map_err(text)?;
+    let bytes = std::fs::read(&path).map_err(text)?;
+    let _ = std::fs::remove_file(path);
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
 /// Sends `generate-progress` with the name of each stage.
 #[tauri::command(async)]
 pub fn generate_3d(
