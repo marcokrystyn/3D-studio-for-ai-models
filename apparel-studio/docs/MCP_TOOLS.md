@@ -33,6 +33,7 @@ Commands separated by `;`, done in order:
 | `thicken 0.5` | grow a solid outwards, give a wall to an open surface |
 | `remesh 200` | rebuild as one solid, 200 cells along the longest side |
 | `keep largest` | throw away every other part |
+| `stand` | turn a tilted model onto its widest base, done after every picture |
 | `color #1f3d2f` | |
 | `repair` | |
 

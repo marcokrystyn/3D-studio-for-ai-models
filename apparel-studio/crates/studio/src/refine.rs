@@ -5,7 +5,7 @@ use crate::engine::{Mesh, mesh::v3, repair, validate};
 use crate::{Error, Result, color};
 
 /// Shown by `get_schema` and in every error about an unknown command.
-pub const COMMANDS: &str = "height MM | scale FACTOR | stretch X Y Z | rotate x|y|z DEG | mirror x|y|z | smooth N | simplify TRIANGLES | flat base MM | thicken MM | remesh CELLS | keep largest | color #RRGGBB | repair";
+pub const COMMANDS: &str = "height MM | scale FACTOR | stretch X Y Z | rotate x|y|z DEG | mirror x|y|z | smooth N | simplify TRIANGLES | flat base MM | thicken MM | remesh CELLS | keep largest | stand | color #RRGGBB | repair";
 
 pub fn apply(m: &mut Mesh, text: &str, notes: &mut Vec<String>) -> Result<()> {
     let steps: Vec<&str> = text.split([';', '\n']).map(str::trim).filter(|s| !s.is_empty()).collect();
@@ -113,6 +113,7 @@ fn step(m: &mut Mesh, s: &str) -> Result<()> {
         ["remesh", n] => *m = repair::remesh(m, number(n, 32.0, 300.0)? as usize),
         ["keep", "largest"] => drop(repair::drop_specks(m, 1.0)),
         ["color" | "colour", c] => m.color = vec![color(c)?; m.v.len()],
+        ["stand"] => drop(repair::stand(m)),
         ["repair"] => drop(repair::repair(m)),
         _ => return Err(bad("unknown command")),
     }

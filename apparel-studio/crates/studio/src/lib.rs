@@ -157,6 +157,14 @@ impl Studio {
             }
         };
         progress("repair");
+        if p.source == Source::Image {
+            let deg = repair::stand(&mut m);
+            if deg > 0.0 {
+                notes.push(format!(
+                    "Stood up by {deg:.0}° to remove the tilt of the camera. If it leans now, use `rotate x {deg:.0}`."
+                ));
+            }
+        }
         let triangles = o.triangles.unwrap_or(p.triangles).clamp(100, 2_000_000);
         finish(&mut m, height, o.smooth.unwrap_or(p.smooth).min(50), triangles, &mut notes)?;
         if let (Some(c), Source::Scad) = (&o.color, &p.source) {

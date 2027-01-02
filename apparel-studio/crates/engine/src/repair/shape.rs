@@ -60,3 +60,63 @@ pub fn flatten_base(m: &mut Mesh, mm: f64) {
     let z = m.bounds().0.0[2] + mm;
     m.map(|p| V3([p.0[0], p.0[1], p.0[2].max(z)]));
 }
+
+/// Models made from a picture keep the tilt of the camera. Turns the model
+/// backwards until it stands on its widest base and returns the angle in degrees,
+/// 0 when no angle is clearly better.
+pub fn stand(m: &mut Mesh) -> f64 {
+    let faces: Vec<(V3, V3)> = (0..m.f.len())
+        .map(|f| {
+            let [a, b, c] = m.tri(f);
+            ((a + b + c) * (1.0 / 3.0), m.cross(f) * 0.5)
+        })
+        .collect();
+    let layer = m.size().0.into_iter().fold(0.0, f64::max) * 0.03;
+    let turn = |p: V3, (s, c): (f64, f64)| [p.0[1] * c + p.0[2] * s, p.0[2] * c - p.0[1] * s];
+    // Area that faces down and lies in the lowest layer.
+    let contact = |deg: f64| {
+        let r = deg.to_radians().sin_cos();
+        let low = faces.iter().map(|(p, _)| turn(*p, r)[1]).fold(f64::MAX, f64::min);
+        let down = |p: V3, n: V3| {
+            let k = -turn(n, r)[1];
+            if k > n.len() * 0.9 && turn(p, r)[1] < low + layer { k } else { 0.0 }
+        };
+        faces.iter().map(|&(p, n)| down(p, n)).sum::<f64>()
+    };
+    let best = |list: &mut dyn Iterator<Item = f64>| list.map(|d| (contact(d), d)).fold((0.0, 0.0), |a, b| if b.0 > a.0 { b } else { a });
+    let rough = best(&mut (0..=30).map(|i| i as f64 * 2.0));
+    if rough.0 < contact(0.0) * 1.3 {
+        return 0.0;
+    }
+    // The middle of the angles that are almost as good, a base is never quite flat.
+    let good: Vec<f64> = (-16..=16)
+        .map(|i| rough.1 + i as f64 * 0.5)
+        .filter(|&d| d >= 0.0 && contact(d) > rough.0 * 0.9)
+        .collect();
+    let deg = good.iter().sum::<f64>() / good.len().max(1) as f64;
+    let r = deg.to_radians().sin_cos();
+    m.map(|p| {
+        let [y, z] = turn(p, r);
+        crate::mesh::v3(p.0[0], y, z)
+    });
+    deg
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tilted_model_stands_up() {
+        let tilt = |deg: f64| {
+            let (s, c) = deg.to_radians().sin_cos();
+            let mut m = crate::mesh::cuboid(20.0, 30.0, 60.0);
+            m.map(|p| crate::mesh::v3(p.0[0], p.0[1] * c - p.0[2] * s, p.0[2] * c + p.0[1] * s));
+            m
+        };
+        let mut m = tilt(24.0);
+        assert!((stand(&mut m) - 24.0).abs() < 1.5);
+        assert!((m.size().0[2] - 60.0).abs() < 1.5 && m.volume() > 0.0);
+        assert_eq!(stand(&mut tilt(0.0)), 0.0);
+    }
+}

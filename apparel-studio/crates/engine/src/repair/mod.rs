@@ -8,7 +8,7 @@ mod shape;
 pub use decimate::decimate;
 pub use holes::fill_holes;
 pub use remesh::{remesh, shell};
-pub use shape::{flatten_base, smooth, thicken};
+pub use shape::{flatten_base, smooth, stand, thicken};
 
 use crate::bvh::{Bvh, cross, tri_bounds};
 use crate::mesh::{HalfEdge, Mesh, V3, v3};
