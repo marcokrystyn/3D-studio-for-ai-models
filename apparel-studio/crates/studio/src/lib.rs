@@ -139,7 +139,7 @@ impl Studio {
                     return Err(Error::Input(format!("there is no picture at {}", picture.display())));
                 }
                 notes.push("The sides the picture does not show are a guess.".into());
-                self.from_picture(picture, o, progress)?
+                self.reconstruct(picture, o, progress)?
             }
             Source::Garment => {
                 let cut = o.cut.as_deref().unwrap_or(&p.cut);
@@ -186,7 +186,7 @@ impl Studio {
     }
 
     /// The raw model of a picture is cached: another size takes no new inference.
-    fn from_picture(&self, picture: &Path, o: &GenerateOptions, progress: &mut dyn FnMut(&str)) -> Result<Mesh> {
+    fn reconstruct(&self, picture: &Path, o: &GenerateOptions, progress: &mut dyn FnMut(&str)) -> Result<Mesh> {
         let info = i2d::gpu::info(&self.models.manifest);
         let id = o
             .model
