@@ -99,7 +99,7 @@ h3 { font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.012em; }
 
 .nav-links { position: relative; display: flex; gap: 34px; margin: 0; padding: 0; list-style: none; }
 
-.nav-links a { display: block; padding: 10px 0; color: #cfcbc2; font-size: 0.9375rem; text-decoration: none; transition: color var(--d-base) var(--ease-out); }
+.nav-links a { display: block; padding: 10px 0; color: #d8d5cd; font-size: 0.9375rem; text-decoration: none; transition: color var(--d-base) var(--ease-out); }
 .nav-links a:hover,
 .nav-links a[aria-current] { color: var(--c-text); }
 
@@ -320,3 +320,31 @@ h3 { font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.012em; }
   .gallery-photo svg, .footer-links a, .faq summary::after, .faq details::details-content { transition: none; }
   .gallery-item:hover .gallery-photo svg { transform: none; }
 }
+
+/* ---------- Sklo ze shaderu (optics.js): fotografie a závěr jsou průhledné, sklo je pod nimi ---------- */
+
+.has-optics .photo,
+.has-optics .gallery-photo,
+.has-optics .final { background: none; }
+
+.has-optics .photo,
+.has-optics .gallery-photo { border-radius: 6px; }
+.has-optics .final { border-radius: 8px; }
+.has-optics .final::before { display: none; }
+
+/* Navigace: čiřejší kouřové sklo, po spodní hraně jde lesk za kurzorem. */
+.has-optics .nav::before { background: linear-gradient(rgba(16, 17, 18, 0.74), rgba(16, 17, 18, 0.56)); -webkit-backdrop-filter: blur(14px) saturate(110%) brightness(1.12); backdrop-filter: blur(14px) saturate(110%) brightness(1.12); }
+
+.has-optics .nav::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: radial-gradient(260px 1px at var(--glint, 30%) 50%, rgba(236, 243, 255, 0.75), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--d-base) var(--ease-out);
+}
+.has-optics .nav.is-scrolled::after { opacity: 1; }

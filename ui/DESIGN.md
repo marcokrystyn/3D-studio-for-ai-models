@@ -15,9 +15,11 @@ Platí pro landing page (`ui/landing/`) i studio (`ui/index.html`). Společné t
     - **Barvy:** neutrální grafit `#121211` až `#484644`, text `#f3f1ec`. Jediný akcent je písková `#d8b583` (vybraná volba, posuvník, fokus). Žádná modrá, fialová ani záře.
     - **Světlo:** má jeden zdroj, okno vlevo nahoře. Řídí se jím pruhy na stěně, stín oblečení, světlo na látce (`addDaylight` ve `workspace.js`) i fotografie v dalších sekcích. Kresba, barvy a textury oblečení se nemění.
     - **Kompozice:** text vlevo, oblečení ve světle vpravo, pod nimi jeden ovládací pult. Nic neplave samostatně.
-    - **Sklo:** jen pult a navigace po odrolování. Kouřové, s broušenou hranou, kterou světlo chytí vlevo nahoře. Ostatní obsah leží přímo na stránce.
+    - **Optické pozadí** (`optics.js`, shader v `optics.glsl.js`): stěna je pokrytá skleněnými vlákny ve třech hloubkách. Vlákna pomalu plynou, u kurzoru se stočí a rozsvítí, po kliknutí nebo dotyku jimi projde vlna a pak se vrátí do klidu. Jen stupně šedi s náznakem modrošedé. Za textem a navigací jsou tišší: kontrast textu nad pohyblivým pozadím musí zůstat aspoň 4,5 : 1.
+    - **Sklo:** kouřové, počítá ho stejný shader, takže vlákna a světlo pod panelem opravdu láme. Broušená hrana, jemný barevný rozklad na okraji, odlesk okna a kurzoru, stín a prosvětlená spodní hrana. Nejsilnější má pult, pak závěr, fotografie a ukázky. Nový skleněný prvek se přidá do seznamu `GLASS` v `optics.js`. Navigace po odrolování má čiřejší sklo z CSS.
+    - **Úspora:** v klidu 30 snímků za sekundu, při pohybu 60, v kartě na pozadí nic. Když počítač nestíhá, sníží se rozlišení plátna. Při `prefers-reduced-motion` je pozadí nehybné. Bez WebGL2 zůstane jednodušší stěna a sklo z CSS, proto se pravidla ve `workspace.css` nesmí mazat.
     - **Detaily:** zaoblení 10 px pult, 7 px tlačítka, 4 px fotografie. Volby jsou text s linkou pod vybranou, barvy jsou vzorník látek.
-    - **Pohyb:** při načtení vyjde světlo a v něm oblečení. Pak se hýbe jen stín větve, oblečení se nepatrně natočí za kurzorem a světlo na stěně ujede opačně.
+    - **Pohyb:** při načtení vyjde světlo a v něm oblečení. Pak se pomalu hýbou vlákna a stín větve, oblečení se nepatrně natočí za kurzorem a světlo na stěně ujede opačně.
     - **Vlastní potisk:** obrázek zůstává v kartě prohlížeče, nikam se neodesílá. Vysoké obrázky mají menší největší šířku, aby se vešly mezi límec a lem.
     - **Dlaždice:** každá ukazuje to, o čem mluví, skutečnou kresbou, ne ikonou.
     - **Mobil:** všechno, co mění náhled, se s ním vejde na jednu obrazovku.

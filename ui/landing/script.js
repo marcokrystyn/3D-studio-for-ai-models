@@ -1,5 +1,6 @@
 import { initSegments, reveal } from '../glass.js'
 import { GARMENTS, drawGarment, el } from '../garments.js'
+import { initOptics } from './optics.js'
 import { addDaylight, GARMENT_NAME, PLACEMENT_NAME, VIEW_BOX, findColor, initWorkspace, renderLayout } from './workspace.js'
 
 const $ = id => document.getElementById(id)
@@ -175,3 +176,4 @@ initFinal()
 initSegments()
 reveal()
 initSpy()
+initOptics()
