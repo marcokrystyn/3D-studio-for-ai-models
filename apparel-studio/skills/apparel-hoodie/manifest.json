@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "id": "apparel-hoodie",
+  "version": "0.1.0",
+  "description": "Hoodies from a picture",
+  "compatible_models": ["triposr", "triposr-int8"],
+  "tier": "free",
+  "presets": {
+    "hoodie": {
+      "description": "Hoodie from a picture, 120 mm tall",
+      "height_mm": 120,
+      "triangles": 80000,
+      "max_parts": 1,
+      "width_to_height": [0.6, 1.8]
+    }
+  }
+}

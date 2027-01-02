@@ -1,0 +1,5 @@
+# The size of the tool list and the built-in packs must not depend on the system.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary

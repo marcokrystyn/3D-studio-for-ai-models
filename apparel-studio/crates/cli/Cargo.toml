@@ -1,0 +1,19 @@
+[package]
+name = "apparel-cli"
+description = "Command line of Apparel Studio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "apparel-studio"
+path = "src/main.rs"
+
+[dependencies]
+apparel-mcp = { path = "../mcp-server" }
+apparel-service = { path = "../studio" }
+clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+serde_json.workspace = true
+tokio = { version = "1", features = ["rt"] }
