@@ -53,6 +53,12 @@ jobs:
           ls -l target/release/apparel-studio*
           time ./target/release/apparel-studio info
           ./target/release/apparel-studio mcp --selftest
+      - if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apparel-studio-${{ runner.os }}
+          path: apparel-studio/target/release/apparel-studio${{ runner.os == 'Windows' && '.exe' || '' }}
+          if-no-files-found: ignore
 
   # The real thing: downloads the small model and turns five pictures into STL.
   pictures:

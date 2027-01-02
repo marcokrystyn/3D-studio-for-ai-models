@@ -60,14 +60,18 @@ fn decode(b: &[u8]) -> Option<Mesh> {
     let num = |b: &[u8]| f64::from_le_bytes(b.try_into().unwrap());
     let m = Mesh {
         v: pv
-            .chunks_exact(24)
+            .as_chunks::<24>()
+            .0
+            .iter()
             .map(|c| v3(num(&c[..8]), num(&c[8..16]), num(&c[16..])))
             .collect(),
         f: pf
-            .chunks_exact(12)
+            .as_chunks::<12>()
+            .0
+            .iter()
             .map(|t| std::array::from_fn(|i| u32::from_le_bytes(t[i * 4..i * 4 + 4].try_into().unwrap())))
             .collect(),
-        color: pc.chunks_exact(3).map(|c| [c[0], c[1], c[2]]).collect(),
+        color: pc.as_chunks::<3>().0.to_vec(),
     };
     m.f.iter().flatten().all(|&i| (i as usize) < v).then_some(m)
 }

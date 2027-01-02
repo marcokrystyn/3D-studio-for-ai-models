@@ -25,8 +25,8 @@ pub fn stl(b: &[u8]) -> Result<Mesh> {
     let count = b.get(80..84).map_or(0, |n| u32::from_le_bytes(n.try_into().unwrap()) as usize);
     // Some programs start binary files with "solid" too, so the length decides.
     if b.len() >= 84 && count.checked_mul(50).is_some_and(|n| n + 84 == b.len()) {
-        for t in b[84..].chunks_exact(50) {
-            for p in t[12..48].chunks_exact(12) {
+        for t in b[84..].as_chunks::<50>().0 {
+            for p in t[12..48].as_chunks::<12>().0 {
                 let c = |i: usize| f32::from_le_bytes(p[i * 4..i * 4 + 4].try_into().unwrap()) as f64;
                 v.push(v3(c(0), c(1), c(2)));
             }

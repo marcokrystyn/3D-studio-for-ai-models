@@ -47,7 +47,9 @@ pub fn run(store: &Store, model: &Model, input: &[f32], o: &Options, progress: &
     progress("colour");
     m.color = field
         .at(&m.v, true)?
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|c| [c[0], c[1], c[2]].map(|v| (v.clamp(0.0, 1.0) * 255.0).round() as u8))
         .collect();
     // The model looks along +X, a printer plate is seen from -Y.
