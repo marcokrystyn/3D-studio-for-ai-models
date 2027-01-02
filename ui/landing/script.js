@@ -1,6 +1,7 @@
 import { initSegments, reveal } from '../glass.js'
 import { GARMENTS, drawGarment, el } from '../garments.js'
-import { COLORS, GARMENT_NAME, PLACEMENT_NAME, VIEW_BOX, findColor, initWorkspace, renderLayout } from './workspace.js'
+import { initOptics } from './optics.js'
+import { addDaylight, GARMENT_NAME, PLACEMENT_NAME, VIEW_BOX, findColor, initWorkspace, renderLayout } from './workspace.js'
 
 const $ = id => document.getElementById(id)
 
@@ -35,11 +36,9 @@ const drawCloseup = () => {
   let grid = ''
   for (let at = -80; at <= 80; at += 5) grid += `M${at} -40V120M-80 ${at + 1}H80`
   el('path', { class: 'cu-grid', d: grid }, svg)
-  el('rect', { class: 'cu-frame', x: cx - width / 2 - 0.6, y: cy - height / 2 - 0.6, width: width + 1.2, height: height + 1.2, rx: 0.6 }, svg)
-  const y = cy + height / 2 + 2.7
-  el('path', { class: 'cu-line', d: `M${cx - 14} ${y - 0.7}v1.4M${cx - 14} ${y}h28M${cx + 14} ${y - 0.7}v1.4` }, svg)
-  el('rect', { class: 'cu-pill', x: cx - 3.2, y: y - 1.4, width: 6.4, height: 2.8, rx: 0.9 }, svg)
-  el('text', { class: 'cu-text', x: cx, y: y + 0.52, 'text-anchor': 'middle' }, svg).textContent = `${width} cm`
+  const y = cy + height / 2 + 1.5
+  el('path', { class: 'cu-line', d: `M${cx - 14} ${y - 0.4}v0.8M${cx - 14} ${y}h28M${cx + 14} ${y - 0.4}v0.8` }, svg)
+  el('text', { class: 'cu-text', x: cx, y: y + 2, 'text-anchor': 'middle' }, svg).textContent = `${width} cm`
 }
 
 // Čtyři místa pro potisk, vyznačená na skutečné kresbě.
@@ -49,18 +48,18 @@ const drawAreas = () =>
   document.querySelectorAll('[data-areas]').forEach(svg => {
     const side = svg.dataset.areas
     svg.setAttribute('viewBox', VIEW_BOX)
-    drawGarment(svg, { type: 'tshirt', color: '#1f2a44', side }).shade()
+    drawGarment(svg, { type: 'tshirt', color: '#9a9ca1', side }).shade()
+    addDaylight(svg)
     for (const [place, width, height] of AREAS[side]) {
       const [x, y] = GARMENTS.tshirt.anchors[place]
       const top = height > 20 ? 13 : y - height / 2
-      el('rect', { class: 'area-box', x: x - width / 2, y: top, width, height, rx: 1.4 }, svg)
+      el('rect', { class: 'area-box', x: x - width / 2, y: top, width, height }, svg)
     }
   })
 
 const initTiles = () => {
-  $('color-chips').innerHTML = COLORS.map(({ hex }) => `<span class="chip" style="--swatch:${hex}"></span>`).join('')
   whenNear($('closeup'), drawCloseup)
-  whenNear(document.querySelector('.areas'), drawAreas)
+  whenNear(document.querySelector('.photo-areas'), drawAreas)
 }
 
 /* ---------- Ukázky rozvržení ---------- */
@@ -81,7 +80,7 @@ const initGallery = () => {
     item.className = 'gallery-item'
     item.dataset.reveal = ''
     item.style.setProperty('--i', i)
-    item.innerHTML = `<svg viewBox="${VIEW_BOX}" role="img" aria-label="${title}, ${detail}"></svg><p><strong>${title}</strong><span>${detail}</span></p>`
+    item.innerHTML = `<div class="gallery-photo"><svg viewBox="${VIEW_BOX}" role="img" aria-label="${title}, ${detail}"></svg></div><p><strong>${title}</strong><span>${detail}</span></p>`
     list.appendChild(item)
     whenNear(item, () => renderLayout(item.querySelector('svg'), sample))
   })
@@ -128,7 +127,7 @@ const initSpy = () => {
   const list = $('nav-links')
   const links = new Map([...list.querySelectorAll('a')].map(link => [link.hash.slice(1), link]))
 
-  // Skleněná kapka leží pod odkazem, na který uživatel míří, jinak pod aktuální sekcí.
+  // Linka leží pod odkazem, na který uživatel míří, jinak pod aktuální sekcí.
   const glide = document.createElement('li')
   glide.className = 'nav-glide'
   glide.setAttribute('role', 'presentation')
@@ -137,7 +136,7 @@ const initSpy = () => {
     const wasOn = glide.classList.contains('is-on')
     glide.classList.toggle('is-on', Boolean(link))
     if (!link) return
-    // Když se kapka teprve objevuje, nemá odkud přijíždět.
+    // Když se linka teprve objevuje, nemá odkud přijíždět.
     glide.classList.toggle('is-moving', wasOn)
     glide.style.setProperty('--x', `${link.parentElement.offsetLeft}px`)
     glide.style.setProperty('--w', `${link.offsetWidth}px`)
@@ -177,3 +176,4 @@ initFinal()
 initSegments()
 reveal()
 initSpy()
+initOptics()
