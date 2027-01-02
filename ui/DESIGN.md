@@ -11,10 +11,13 @@ Platí pro landing page (`ui/landing/`) i studio (`ui/index.html`). Společné t
 7. **Mezery a zaoblení:** mřížka 4 px. Zaoblení podle velikosti prvku: 8, 12, 16, 22, 28 px, tlačítka kulatá.
 8. **Sklo:** rozostření 24 px, výplň bílá 2 až 10 %, okraj chytá světlo shora a odlesk sleduje kurzor. Bez podpory `backdrop-filter` se použije plná tmavá plocha.
 9. **Pohyb:** indikátor přepínače doklouže pod vybranou volbu, barva oblečení se přelije, při vykreslování je vidět silueta nastaveného oblečení a okraj hlavního tlačítka se otáčí. Mezi stránkami je plynulý přechod, světla v pozadí pomalu plují. Při `prefers-reduced-motion` se animace vypnou a obsah je hned vidět.
-10. **Landing page** má vlastní, filmovější podobu (`ui/landing/style.css` přebíjí tokeny z `glass.css` jen pro sebe):
-    - **Barvy:** břidlicový grafit `#090b10` až `#232a39`, modré světlo zleva a fialové zprava, vždy tlumené. Plnou barvu má jen tlačítko Open studio.
-    - **Sklo:** tři tloušťky (plovoucí panel, dlaždice v obsahu, zapuštěný prvek) a v každém panelu je světlejší místo jinde. Zaoblení 18, 12 a 8 px.
-    - **Ateliér:** přes celou šířku okna, bez rámu. Oblečení stojí na otočném podiu, panely plavou kolem něj. Přepnutí na záda otočí i podium. Světlo za oblečením přebírá odstín látky.
+10. **Landing page** má vlastní podobu, fotoateliér u okna (`ui/landing/style.css` přebíjí tokeny z `glass.css` jen pro sebe):
+    - **Barvy:** neutrální grafit `#121211` až `#484644`, text `#f3f1ec`. Jediný akcent je písková `#d8b583` (vybraná volba, posuvník, fokus). Žádná modrá, fialová ani záře.
+    - **Světlo:** má jeden zdroj, okno vlevo nahoře. Řídí se jím pruhy na stěně, stín oblečení, světlo na látce (`addDaylight` ve `workspace.js`) i fotografie v dalších sekcích. Kresba, barvy a textury oblečení se nemění.
+    - **Kompozice:** text vlevo, oblečení ve světle vpravo, pod nimi jeden ovládací pult. Nic neplave samostatně.
+    - **Sklo:** jen pult a navigace po odrolování. Kouřové, s broušenou hranou, kterou světlo chytí vlevo nahoře. Ostatní obsah leží přímo na stránce.
+    - **Detaily:** zaoblení 10 px pult, 7 px tlačítka, 4 px fotografie. Volby jsou text s linkou pod vybranou, barvy jsou vzorník látek.
+    - **Pohyb:** při načtení vyjde světlo a v něm oblečení. Pak se hýbe jen stín větve, oblečení se nepatrně natočí za kurzorem a světlo na stěně ujede opačně.
     - **Vlastní potisk:** obrázek zůstává v kartě prohlížeče, nikam se neodesílá. Vysoké obrázky mají menší největší šířku, aby se vešly mezi límec a lem.
     - **Dlaždice:** každá ukazuje to, o čem mluví, skutečnou kresbou, ne ikonou.
     - **Mobil:** všechno, co mění náhled, se s ním vejde na jednu obrazovku.

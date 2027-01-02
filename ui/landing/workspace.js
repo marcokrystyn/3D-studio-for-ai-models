@@ -1,4 +1,4 @@
-// Živá ukázka na landing page: oblečení na otočném podiu a panely kolem něj.
+// Živá ukázka na landing page: oblečení ve světle z okna a ovládací pult pod ním.
 // Kresbu oblečení bere beze změny z ../garments.js, tady je jen její předvedení.
 
 import { GARMENTS, VIEW, drawGarment, el, placePrint, recolor } from '../garments.js'
@@ -6,14 +6,14 @@ import { GARMENTS, VIEW, drawGarment, el, placePrint, recolor } from '../garment
 const $ = id => document.getElementById(id)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 
-// Stejné barvy jako ve studiu. tint je odstín světla za oblečením.
+// Stejné barvy jako ve studiu.
 export const COLORS = [
-  { name: 'Black', hex: '#1a1a1a', tint: '#7f8dc4' },
-  { name: 'White', hex: '#f4f4f2', tint: '#c3cbe6' },
-  { name: 'Heather gray', hex: '#9a9ca1', tint: '#9aa5c8' },
-  { name: 'Navy', hex: '#1f2a44', tint: '#5f7ecb' },
-  { name: 'Bottle green', hex: '#264d3a', tint: '#58a583' },
-  { name: 'Brick', hex: '#a8432f', tint: '#cf7a62' },
+  { name: 'Black', hex: '#1a1a1a' },
+  { name: 'White', hex: '#f4f4f2' },
+  { name: 'Heather gray', hex: '#9a9ca1' },
+  { name: 'Navy', hex: '#1f2a44' },
+  { name: 'Bottle green', hex: '#264d3a' },
+  { name: 'Brick', hex: '#a8432f' },
 ]
 export const GARMENT_NAME = { tshirt: 'T-shirt', hoodie: 'hoodie' }
 export const PLACEMENT_NAME = { front: 'front', back: 'back', 'left-sleeve': 'left sleeve', 'right-sleeve': 'right sleeve' }
@@ -23,6 +23,20 @@ export const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`
 // Ukázkový potisk z kontraktu (280 × 120).
 const SAMPLE = { href: new URL('../../contract/examples/print.svg', import.meta.url).href, aspect: 120 / 280, name: 'Sample artwork' }
 
+/**
+ * Denní světlo zleva shora, stejné jako na stěně: položí se přes hotovou kresbu i potisk.
+ * Kresba, barva ani textura se nemění, jen dostane směr světla.
+ */
+export const addDaylight = svg => {
+  const clip = svg.querySelector('clipPath')
+  const id = `${clip.id}-day`
+  const defs = el('defs', {}, svg)
+  const gradient = el('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: -30, y1: 2, x2: 32, y2: 46 }, defs)
+  const stops = [[0, '#fff1dc', 0.13], [0.3, '#fff1dc', 0.055], [0.52, '#fff1dc', 0], [0.56, '#0b0a09', 0], [0.8, '#0b0a09', 0.24], [1, '#0b0a09', 0.46]]
+  stops.forEach(([offset, color, opacity]) => el('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }, gradient))
+  el('rect', { x: VIEW.x, y: VIEW.y, width: VIEW.w, height: VIEW.h, fill: `url(#${id})`, 'clip-path': `url(#${clip.id})`, 'pointer-events': 'none' }, svg)
+}
+
 /** Nakreslí oblečení s potiskem (používá i galerie a dlaždice). */
 export const renderLayout = (svg, { type, color, placement, widthCm, offsetYCm = 0, art = SAMPLE }) => {
   svg.replaceChildren()
@@ -30,6 +44,7 @@ export const renderLayout = (svg, { type, color, placement, widthCm, offsetYCm =
   const garment = drawGarment(svg, { type, color, side: placement === 'back' ? 'back' : 'front' })
   if (widthCm) placePrint(svg, { type, placement, widthCm, offsetYCm, href: art.href, aspect: art.aspect })
   garment.shade()
+  addDaylight(svg)
 }
 
 const state = { type: 'tshirt', color: COLORS[0].hex, placement: 'front', widthCm: 26, wanted: 26, art: SAMPLE }
@@ -67,9 +82,8 @@ let unit = 0.16 // kolik cm kresby připadá na 1 px; kóta je tak na každé ob
 const buildGuides = () => {
   const svg = $('hero-guides')
   svg.setAttribute('viewBox', VIEW_BOX)
-  guides.frame = el('rect', { class: 'guide-frame', rx: 0.6 }, svg)
+  guides.frame = el('rect', { class: 'guide-frame' }, svg)
   guides.line = el('path', { class: 'guide-line' }, svg)
-  guides.pill = el('rect', { class: 'guide-pill' }, svg)
   guides.text = el('text', { class: 'guide-text', 'text-anchor': 'middle' }, svg)
   new ResizeObserver(() => {
     if (!svg.clientWidth) return
@@ -88,21 +102,19 @@ const layPrint = width => {
   const image = $('hero-garment').querySelector('.print image')
   if (image) set(image, box)
   set(guides.frame, { x: box.x - 0.7, y: box.y - 0.7, width: box.width + 1.4, height: box.height + 1.4 })
-  const y = box.y + box.height + 21 * unit
-  const tick = 6 * unit
+  const y = box.y + box.height + 15 * unit
+  const tick = 4 * unit
   const right = box.x + box.width
   guides.line.setAttribute('d', `M${box.x} ${y - tick}V${y + tick}M${box.x} ${y}H${right}M${right} ${y - tick}V${y + tick}`)
-  set(guides.pill, { x: cx - 29 * unit, y: y - 13 * unit, width: 58 * unit, height: 26 * unit, rx: 8 * unit })
-  set(guides.text, { x: cx, y: y + 4.8 * unit, 'font-size': 13.5 * unit })
+  set(guides.text, { x: cx, y: y + 19 * unit, 'font-size': 13 * unit })
   guides.text.textContent = `${Math.round(width)} cm`
 }
 
 const draw = () => {
   renderLayout($('hero-garment'), state)
+  $('garment-turn').dataset.type = state.type
   layPrint(state.widthCm)
 }
-
-const sizeName = width => (width < 15 ? 'Small logo' : width < 23 ? 'Medium print' : width < 33 ? 'Standard print' : 'Oversized print')
 
 /** Srovná posuvník s tím, co se na zvolené místo vejde, a přepíše hodnoty. */
 const showWidth = () => {
@@ -113,10 +125,9 @@ const showWidth = () => {
   range.max = max
   range.value = state.widthCm
   range.setAttribute('aria-valuetext', `${state.widthCm} centimeters`)
-  range.closest('.slider').style.setProperty('--p', (state.widthCm - min) / (max - min))
+  range.style.setProperty('--p', (state.widthCm - min) / (max - min))
   $('hero-width-value').textContent = state.widthCm
-  $('hero-width-hint').textContent = sizeName(state.widthCm)
-  $('hero-height').textContent = `${Math.round(state.widthCm * state.art.aspect)} cm tall`
+  $('hero-height').textContent = Math.round(state.widthCm * state.art.aspect)
 }
 
 /** Text pro čtečky se mění jen po dokončené volbě, ne při každém pohybu posuvníku. */
@@ -142,20 +153,20 @@ const glideWidth = () => {
 }
 
 const TURNS = {
-  // Výměna střihu: starý kus odejde nahoru, nový se spustí na podium.
+  // Výměna střihu: jeden kus se ztratí, druhý se objeví na stejném místě.
   swap: () => ({
-    out: [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-18px) scale(0.98)', opacity: 0 }],
-    in: [{ transform: 'translateY(-30px) scale(1.015)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-    time: [190, 640],
+    out: [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(6px)' }],
+    in: [{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }],
+    time: [220, 760],
   }),
-  // Předek a záda: oblečení se otočí i s podiem.
+  // Předek a záda: kus se pootočí, v půlce pohybu se vymění strana a otočka doběhne.
   flip: back => ({
-    out: [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${back ? 90 : -90}deg)` }],
-    in: [{ transform: `rotateY(${back ? -90 : 90}deg)` }, { transform: 'rotateY(0deg)' }],
-    time: [260, 700],
+    out: [{ opacity: 1, transform: 'rotateY(0deg)' }, { opacity: 0, transform: `rotateY(${back ? 38 : -38}deg)` }],
+    in: [{ opacity: 0, transform: `rotateY(${back ? -38 : 38}deg)` }, { opacity: 1, transform: 'rotateY(0deg)' }],
+    time: [260, 820],
   }),
   // Nový potisk se jemně prolne.
-  art: () => ({ out: [{ opacity: 1 }, { opacity: 0.55 }], in: [{ opacity: 0.55 }, { opacity: 1 }], time: [140, 420] }),
+  art: () => ({ out: [{ opacity: 1 }, { opacity: 0.6 }], in: [{ opacity: 0.6 }, { opacity: 1 }], time: [160, 480] }),
 }
 
 let leaving = false
@@ -181,27 +192,22 @@ const transition = async kind => {
 /* ---------- Hloubka: vrstvy scény se posouvají za kurzorem různě rychle ---------- */
 
 // Vrstvy se posouvají přímo, ne přes CSS proměnnou: ta by při každém pohybu přepočítala celou scénu.
-// Dál od oka (světlo) a blíž k oku (panely) jdou proti kurzoru, oblečení se natáčí za ním.
+// Pohyb je malý, má být spíš cítit než vidět: oblečení se natočí, světlo na stěně ujede opačně.
 const LAYERS = [
-  ['.env-halo', (x, y) => `translate3d(${x * -16}px, ${y * -9}px, 0)`],
-  ['.env-key-blue', x => `rotate(${x * -2}deg)`],
-  ['.env-key-violet', x => `rotate(${x * -2}deg)`],
-  ['.garment-tilt', (x, y) => `translate3d(${x * 7}px, ${y * 3}px, 0) rotateX(${y * -2.2}deg) rotateY(${x * 6.5}deg)`],
-  ['.col-left', (x, y) => `translate3d(${x * -11}px, ${y * -6}px, 0)`],
-  ['.col-right', (x, y) => `translate3d(${x * -15}px, ${y * -8}px, 0)`],
+  ['.garment-tilt', (x, y) => `translate3d(${x * 4}px, ${y * 2}px, 0) rotateX(${y * -1.2}deg) rotateY(${x * 3.4}deg)`],
+  ['.sun', (x, y) => `translate3d(${x * -9}px, ${y * -5}px, 0)`],
 ]
 
 const initDepth = () => {
   const scene = $('scene')
   const layers = LAYERS.map(([selector, move]) => [scene.querySelector(selector), move])
-  // Pod 960 px jsou panely v mřížce pod oblečením a hloubku nemají.
-  const wide = matchMedia('(min-width: 961px)')
+  const wide = matchMedia('(min-width: 1001px)')
   const target = { x: 0, y: 0 }
   const now = { x: 0, y: 0 }
   let running = false
   const step = () => {
-    now.x += (target.x - now.x) * 0.07
-    now.y += (target.y - now.y) * 0.07
+    now.x += (target.x - now.x) * 0.045
+    now.y += (target.y - now.y) * 0.045
     const settled = Math.abs(target.x - now.x) + Math.abs(target.y - now.y) < 0.002
     if (settled) Object.assign(now, target)
     const isHome = now.x === 0 && now.y === 0
@@ -218,7 +224,7 @@ const initDepth = () => {
   }
   scene.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || reduced.matches || !wide.matches) return
-    // Při tažení posuvníku se panely nesmí hýbat pod rukou.
+    // Při tažení posuvníku má být oblečení v klidu.
     if (event.buttons) return
     aim((event.clientX / innerWidth) * 2 - 1, (event.clientY / innerHeight) * 2 - 1)
   })
@@ -228,14 +234,13 @@ const initDepth = () => {
 
 /* ---------- Vlastní potisk: jen v téhle kartě, nikam se neodesílá ---------- */
 
-const ART_HELP = 'PNG, JPG, WebP or SVG. It stays in this tab.'
+const ART_HELP = 'PNG, JPG, WebP or SVG. Your image stays in this tab.'
 
 const showArt = () => {
   const own = state.art !== SAMPLE
   $('art-image').src = state.art.href
   $('art-name').textContent = state.art.name
-  $('art-note').textContent = own ? 'On the garment now' : 'Swap in your own image'
-  $('art-label').textContent = own ? 'Replace' : 'Upload image'
+  $('art-label').textContent = own ? 'Replace' : 'Upload yours'
   $('art-reset').hidden = !own
 }
 
@@ -265,7 +270,7 @@ const useFile = file => {
     setStatus(ART_HELP)
     setArt({ href, aspect, name: file.name })
     // Na mobilu je panel pod náhledem: výsledek musí být hned vidět.
-    document.querySelector('.stage-view').scrollIntoView({ block: 'nearest' })
+    document.querySelector('.view').scrollIntoView({ block: 'nearest' })
   }
   image.onerror = () => {
     URL.revokeObjectURL(href)
@@ -327,17 +332,14 @@ const initSwatches = () => {
 }
 
 const applyColor = () => {
-  const { name, hex, tint } = findColor(state.color)
+  const { name, hex } = findColor(state.color)
   recolor($('hero-garment'), hex)
-  document.querySelectorAll('[data-thumb]').forEach(thumb => recolor(thumb, hex))
   $('hero-color-name').textContent = name
-  $('scene').style.setProperty('--tint', tint)
   // Na světlé látce by světlá kóta zanikla.
   $('hero-guides').classList.toggle('on-light', hex === '#f4f4f2' || hex === '#9a9ca1')
 }
 
 export const initWorkspace = () => {
-  document.querySelectorAll('[data-thumb]').forEach(thumb => renderLayout(thumb, { type: thumb.dataset.thumb, color: state.color }))
   initSwatches()
   buildGuides()
   initArt()
@@ -351,7 +353,6 @@ export const initWorkspace = () => {
     document.querySelectorAll(`input[name="${name}"]`).forEach(input =>
       input.addEventListener('change', () => {
         state[key] = input.value
-        stage.classList.toggle('is-back', state.placement === 'back')
         showWidth()
         describe()
         transition(kind)
@@ -379,7 +380,4 @@ export const initWorkspace = () => {
   })
 
   initDepth()
-
-  // Klidový pohyb běží, jen když je ateliér vidět.
-  new IntersectionObserver(([entry]) => stage.classList.toggle('is-visible', entry.isIntersecting)).observe(stage)
 }
