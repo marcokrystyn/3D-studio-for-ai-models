@@ -21,6 +21,8 @@ npx @tauri-apps/cli@2 build
 
 On Linux first `libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev patchelf`. The interface goes to `apps/desktop/dist`, or change `frontendDist` in `tauri.conf.json`.
 
+Sizes without models: 7.7 MB for Windows, 6.8 MB for macOS (Apple chips), 85 MB for Linux. An AppImage carries its own copy of the web view, so it cannot get under 20 MB. A `.deb` would, add `deb` to `targets`.
+
 ## Release
 
 1. Set the version in `tauri.conf.json`, `apps/desktop/src-tauri/Cargo.toml` and `Cargo.toml`.

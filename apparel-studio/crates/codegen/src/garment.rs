@@ -42,7 +42,7 @@ pub fn tshirt(cut: &str, height_mm: f64, wall_mm: f64, color: [u8; 3]) -> Result
     m.place(Some(height_mm));
     // Folds and sleeves that touch join into one solid.
     let side = m.size().0.into_iter().fold(0.0, f64::max);
-    let cells = (side / (wall_mm / 3.5)).clamp(160.0, 320.0) as usize;
+    let cells = (side / (wall_mm / 2.6)).clamp(140.0, 320.0) as usize;
     let mut m = repair::shell(&m, cells, wall_mm);
     repair::drop_specks(&mut m, 0.01);
     repair::smooth(&mut m, 3);
